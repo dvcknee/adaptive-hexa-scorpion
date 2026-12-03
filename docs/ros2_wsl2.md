@@ -21,7 +21,8 @@ mkdir -p ~/scorpion_ws/src
 ln -sfn /mnt/d/Scorpion/scorpion_runtime/scorpion_ros2 ~/scorpion_ws/src/scorpion_ros2
 cd ~/scorpion_ws && colcon build --symlink-install
 source ~/scorpion_ws/install/setup.bash
-PYTHONPATH=/mnt/d/Scorpion:$PYTHONPATH ros2 launch scorpion_ros2 scorpion_bridge.launch.py
+cd /mnt/d/Scorpion
+ros2 launch scorpion_ros2 scorpion_bridge.launch.py
 ```
 
 ## 3. Topics

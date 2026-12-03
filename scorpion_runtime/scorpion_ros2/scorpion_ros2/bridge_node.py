@@ -1,15 +1,20 @@
 """ROS 2 Humble 50 Hz node wrapping ScorpionBridgeCore."""
 
+import sys
 from pathlib import Path
 
-import rclpy
-from geometry_msgs.msg import Twist
-from nav_msgs.msg import Odometry
-from rclpy.node import Node
-from sensor_msgs.msg import Imu, JointState
-from std_msgs.msg import Bool, Float32MultiArray, Int32MultiArray
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+if (_REPO_ROOT / "scorpion_runtime").is_dir() and str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from scorpion_runtime.bridge import ScorpionBridgeCore
+import rclpy  # noqa: E402
+from geometry_msgs.msg import Twist  # noqa: E402
+from nav_msgs.msg import Odometry  # noqa: E402
+from rclpy.node import Node  # noqa: E402
+from sensor_msgs.msg import Imu, JointState  # noqa: E402
+from std_msgs.msg import Bool, Float32MultiArray, Int32MultiArray  # noqa: E402
+
+from scorpion_runtime.bridge import ScorpionBridgeCore  # noqa: E402
 
 
 class ScorpionBridgeNode(Node):
