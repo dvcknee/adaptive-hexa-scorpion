@@ -2,42 +2,54 @@
   <compiler angle="radian" coordinate="local" inertiafromgeom="true"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
 
+  <asset>
+    <material name="mat_chassis" rgba="0.11 0.12 0.14 1" specular="0.3" shininess="0.4"/>
+    <material name="mat_plate" rgba="0.26 0.29 0.34 1" specular="0.5" shininess="0.6"/>
+    <material name="mat_claw" rgba="0.16 0.18 0.21 1" specular="0.4" shininess="0.5"/>
+    <material name="mat_leg" rgba="0.22 0.24 0.28 1" specular="0.4" shininess="0.5"/>
+    <material name="mat_tail" rgba="0.15 0.17 0.20 1" specular="0.5" shininess="0.6"/>
+    <material name="mat_armor" rgba="0.14 0.15 0.18 1" specular="0.5" shininess="0.6"/>
+    <material name="mat_titanium" rgba="0.34 0.37 0.42 1" specular="0.7" shininess="0.8"/>
+    <material name="mat_servo" rgba="0.07 0.08 0.09 1" specular="0.3" shininess="0.4"/>
+    <material name="mat_crimson" rgba="0.76 0.10 0.13 1" specular="0.6" shininess="0.7"/>
+  </asset>
+
   <default>
     <joint damping="0.04" armature="0.001" frictionloss="0.01"/>
     <geom condim="3" friction="0.9 0.005 0.0001" margin="0.001"/>
 
     <!-- Collision classes -->
     <default class="body_chassis">
-      <geom rgba="0.11 0.12 0.14 1" density="900"/>
+      <geom material="mat_chassis" density="900"/>
     </default>
     <default class="body_plate">
-      <geom rgba="0.26 0.29 0.34 1" density="750" specular="0.5" shininess="0.6"/>
+      <geom material="mat_plate" density="750"/>
     </default>
     <default class="claw_sensor">
-      <geom rgba="0.16 0.18 0.21 1" density="650" specular="0.4" shininess="0.5"/>
+      <geom material="mat_claw" density="650"/>
     </default>
     <default class="leg_link">
-      <geom rgba="0.22 0.24 0.28 1" density="800" specular="0.4" shininess="0.5"/>
+      <geom material="mat_leg" density="800"/>
     </default>
     <default class="leg_foot">
       <geom type="sphere" size="0.008" rgba="0.06 0.06 0.07 1" friction="1.1 0.005 0.0001" density="1100"/>
     </default>
     <default class="tail_link">
-      <geom rgba="0.15 0.17 0.20 1" density="700" specular="0.5" shininess="0.6"/>
+      <geom material="mat_tail" density="700"/>
     </default>
 
     <!-- Visual-only mechanical detail classes -->
     <default class="vis_armor">
-      <geom contype="0" conaffinity="0" mass="0" rgba="0.14 0.15 0.18 1" specular="0.5" shininess="0.6"/>
+      <geom contype="0" conaffinity="0" mass="0" material="mat_armor"/>
     </default>
     <default class="vis_titanium">
-      <geom contype="0" conaffinity="0" mass="0" rgba="0.34 0.37 0.42 1" specular="0.7" shininess="0.8"/>
+      <geom contype="0" conaffinity="0" mass="0" material="mat_titanium"/>
     </default>
     <default class="vis_servo">
-      <geom contype="0" conaffinity="0" mass="0" rgba="0.07 0.08 0.09 1" specular="0.3" shininess="0.4"/>
+      <geom contype="0" conaffinity="0" mass="0" material="mat_servo"/>
     </default>
     <default class="vis_crimson">
-      <geom contype="0" conaffinity="0" mass="0" rgba="0.76 0.10 0.13 1" specular="0.6" shininess="0.7"/>
+      <geom contype="0" conaffinity="0" mass="0" material="mat_crimson"/>
     </default>
 
     <!-- Actuator classes -->
@@ -226,7 +238,7 @@
       <!-- 4-DOF Armored Tail Arm + Telson Gripper -->
       <body name="tail_base" pos="-0.098 0 0.014">
         <joint name="tail_yaw" type="hinge" axis="0 0 1" range="-1.05 1.05"/>
-        <geom name="tail_turret" type="cylinder" size="0.014 0.009" class="vis_servo"/>
+        <geom name="tail_turret" type="cylinder" size="0.014 0.009" class="tail_link" material="mat_servo"/>
         <body name="tail_seg1" pos="0 0 0.010">
           <joint name="tail_pitch_1" type="hinge" axis="0 1 0" range="-0.45 1.95"/>
           <geom name="tail_seg1_hub" type="cylinder" size="0.011 0.012" euler="1.5708 0 0" class="vis_titanium"/>
@@ -250,11 +262,11 @@
                 <geom name="gripper_palm_geom" type="box" pos="0 0 0.006" size="0.007 0.017 0.004" class="body_chassis"/>
                 <body name="gripper_jaw_l" pos="0 0.012 0.008">
                   <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.011"/>
-                  <geom name="jaw_l_geom" type="box" pos="0 0 0.011" size="0.005 0.0025 0.013" class="vis_titanium"/>
+                  <geom name="jaw_l_geom" type="box" pos="0 0 0.011" size="0.005 0.0025 0.013" class="leg_link" material="mat_titanium"/>
                 </body>
                 <body name="gripper_jaw_r" pos="0 -0.012 0.008">
                   <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.011"/>
-                  <geom name="jaw_r_geom" type="box" pos="0 0 0.011" size="0.005 0.0025 0.013" class="vis_titanium"/>
+                  <geom name="jaw_r_geom" type="box" pos="0 0 0.011" size="0.005 0.0025 0.013" class="leg_link" material="mat_titanium"/>
                 </body>
               </body>
             </body>
