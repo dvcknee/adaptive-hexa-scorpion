@@ -57,8 +57,8 @@ def apply_tail_aim_inputs(
     down: bool,
 ) -> None:
     """Aim 360-deg tail azimuth (Left/Right arrows) and target height (Up/Down arrows)."""
-    yaw_vel = (1.8 if yaw_left else 0.0) - (1.8 if yaw_right else 0.0)
-    z_vel = (0.12 if up else 0.0) - (0.12 if down else 0.0)
+    yaw_vel = (0.85 if yaw_left else 0.0) - (0.85 if yaw_right else 0.0)
+    z_vel = (0.055 if up else 0.0) - (0.055 if down else 0.0)
 
     state.tail_azimuth = float(np.clip(state.tail_azimuth + yaw_vel * dt, -3.14, 3.14))
     state.tail_height = float(np.clip(state.tail_height + z_vel * dt, -0.038, 0.20))

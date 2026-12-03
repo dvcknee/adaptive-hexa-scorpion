@@ -14,9 +14,9 @@ GROUP_A: frozenset[str] = frozenset({"l1", "r2", "l3", "r4"})
 class TetrapodConfig:
     """Parameters for the open-loop Tetrapod CPG baseline."""
 
-    freq_hz: float = 2.0
-    hip_amp: float = 0.20
-    femur_lift_amp: float = 0.34
+    freq_hz: float = 3.0
+    hip_amp: float = 0.25
+    femur_lift_amp: float = 0.36
     femur_stance_bias: float = -0.02
 
 

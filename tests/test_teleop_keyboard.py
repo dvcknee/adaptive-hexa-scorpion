@@ -52,7 +52,7 @@ def test_apply_tail_aim_inputs_updates_yaw_and_height_without_reaching() -> None
     state = TeleopState()
     apply_tail_aim_inputs(state, dt=1.0, yaw_left=True, yaw_right=False, up=True, down=False)
     assert state.tail_reach is False
-    assert state.tail_azimuth > 1.5
+    assert state.tail_azimuth > 0.7
     assert state.tail_height > -0.036
 
 

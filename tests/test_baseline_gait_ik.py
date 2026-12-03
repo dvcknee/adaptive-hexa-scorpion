@@ -20,7 +20,7 @@ def test_tetrapod_gait_walks_forward_stably() -> None:
     torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
 
     start_x = float(data.xpos[torso_id, 0])
-    steps = int(4.0 / model.opt.timestep)
+    steps = int(2.5 / model.opt.timestep)
     for _ in range(steps):
         leg_targets = gait.step(model.opt.timestep, vx_cmd=1.0, wz_cmd=0.0)
         gait.apply(data, leg_targets)
@@ -30,7 +30,7 @@ def test_tetrapod_gait_walks_forward_stably() -> None:
     assert np.all(np.isfinite(data.qpos))
     end_x = float(data.xpos[torso_id, 0])
     end_z = float(data.xpos[torso_id, 2])
-    assert end_x - start_x > 0.12
+    assert end_x - start_x > 0.25
     assert 0.030 < end_z < 0.085
 
 
