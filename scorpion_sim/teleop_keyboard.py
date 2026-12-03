@@ -10,7 +10,11 @@ import mujoco.viewer
 import numpy as np
 
 from scorpion_sim.env.baseline_tetrapod import LEG_NAMES, TetrapodGait
-from scorpion_sim.env.tail_ik import DEFAULT_STANDBY_POSE, TailIKSolver
+from scorpion_sim.env.tail_ik import (
+    DEFAULT_CARRY_POSE,
+    DEFAULT_STANDBY_POSE,
+    TailIKSolver,
+)
 from scorpion_sim.view_model import DEFAULT_SCENE_PATH, apply_default_pose
 
 ACTION_KEYS: tuple[str, ...] = ("E", "G", "1", "2", "3", "4", "5", "6", "7", "8")
@@ -107,6 +111,8 @@ def apply_teleop_step(
         rot = data.xmat[torso_id].reshape(3, 3)
         target_world = torso_pos + rot @ np.array([0.158, 0.0, -0.036], dtype=np.float64)
         desired_tail, _ = ik.solve(data, target_world)
+    elif state.gripper_closed:
+        desired_tail = DEFAULT_CARRY_POSE
     else:
         desired_tail = DEFAULT_STANDBY_POSE
 

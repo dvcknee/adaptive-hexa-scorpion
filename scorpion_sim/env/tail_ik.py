@@ -16,6 +16,7 @@ TAIL_ACTUATOR_NAMES: tuple[str, ...] = (
     "act_tail_pitch_3",
 )
 DEFAULT_STANDBY_POSE = np.array([0.0, 0.55, 1.35, 1.15], dtype=np.float64)
+DEFAULT_CARRY_POSE = np.array([0.0, 0.70, 0.85, 0.85], dtype=np.float64)
 
 
 class TailIKSolver:

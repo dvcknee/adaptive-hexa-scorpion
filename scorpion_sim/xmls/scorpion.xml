@@ -1,6 +1,6 @@
 <mujoco model="adaptive_scorpion_crimson_mecha">
   <compiler angle="radian" coordinate="local" inertiafromgeom="true"/>
-  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" noslip_iterations="5"/>
 
   <asset>
     <material name="mat_chassis" rgba="0.10 0.11 0.13 1" specular="0.35" shininess="0.45"/>
@@ -296,13 +296,13 @@
                 <geom name="gripper_palm_geom" type="box" pos="0 0 0.006" size="0.007 0.025 0.004" class="body_chassis"/>
                 <body name="gripper_jaw_l" pos="0 0.022 0.008">
                   <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.016"/>
-                  <geom name="jaw_l_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="1.8 0.02 0.001"/>
-                  <geom name="jaw_l_lip" type="box" pos="0 -0.002 0.031" size="0.009 0.002 0.002" class="leg_link" material="mat_crimson" condim="4" friction="1.8 0.02 0.001"/>
+                  <geom name="jaw_l_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  <geom name="jaw_l_lip" type="box" pos="0 -0.0025 0.031" size="0.009 0.0025 0.002" class="leg_link" material="mat_crimson" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
                 </body>
                 <body name="gripper_jaw_r" pos="0 -0.022 0.008">
                   <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.016"/>
-                  <geom name="jaw_r_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="1.8 0.02 0.001"/>
-                  <geom name="jaw_r_lip" type="box" pos="0 0.002 0.031" size="0.009 0.002 0.002" class="leg_link" material="mat_crimson" condim="4" friction="1.8 0.02 0.001"/>
+                  <geom name="jaw_r_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  <geom name="jaw_r_lip" type="box" pos="0 0.0025 0.031" size="0.009 0.0025 0.002" class="leg_link" material="mat_crimson" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
                 </body>
               </body>
             </body>
