@@ -193,6 +193,8 @@ def main() -> None:
                 b_down = bool(user32.GetAsyncKeyState(ord("B")) & 0x8000)
                 if b_down and not b_was_down:
                     auto_mode = not auto_mode
+                    if auto_mode:
+                        brain.reset(data)
                     print(f"[Brain] Mode: {'AUTONOMOUS' if auto_mode else 'MANUAL'}")
                 b_was_down = b_down
 
@@ -205,7 +207,10 @@ def main() -> None:
 
             if abs(vx_cmd) > 1e-3 or abs(wz_cmd) > 1e-3:
                 cpg = gait.step(ctrl_dt, vx_cmd=vx_cmd, wz_cmd=wz_cmd)
-                res = policy.predict_residual(data, vx_cmd, wz_cmd)
+                if vx_cmd > 0.05:
+                    res = policy.predict_residual(data, vx_cmd, wz_cmd)
+                else:
+                    res = np.zeros(16, dtype=np.float64)
                 targets = np.clip(cpg + res, policy.leg_limits[:, 0], policy.leg_limits[:, 1])
             else:
                 targets = np.zeros(16, dtype=np.float64)

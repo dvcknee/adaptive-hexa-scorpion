@@ -53,6 +53,51 @@ def test_autonomous_brain_and_torque_monitor_in_mujoco() -> None:
     assert monitor.max_tail_base_nm > 0.0
 
 
+def test_autonomous_brain_retreat_turn_and_stall_recovery() -> None:
+    """Verify AutonomousBrain completes RETREAT -> TURN -> PATROL without timer lockup."""
+    model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
+    data = mujoco.MjData(model)
+    apply_default_pose(model, data)
+    mujoco.mj_forward(model, data)
+
+    brain = AutonomousBrain()
+    brain.bind(model)
+    brain.reset(data)
+
+    cl_adr = brain._sensor_ids["cliff_left"]
+    cr_adr = brain._sensor_ids["cliff_right"]
+    data.sensordata[cl_adr] = 0.15
+    data.sensordata[cr_adr] = 0.047
+
+    brain.step(0.02, data)
+    assert brain.state == "PATROL"
+    vx, wz = brain.step(0.02, data)
+    assert brain.state == "RETREAT"
+    assert brain.turn_dir == -1.0
+
+    # Keep cliff triggered briefly, then clear it; RETREAT must not reset infinitely
+    for _ in range(10):
+        vx, wz = brain.step(0.02, data)
+    data.sensordata[cl_adr] = 0.047
+    for _ in range(25):
+        vx, wz = brain.step(0.02, data)
+    assert brain.state == "TURN"
+    assert vx > -0.2
+    assert wz < 0.0
+
+    # Complete turn via timeout fallback when torso is stationary
+    for _ in range(95):
+        brain.step(0.02, data)
+    assert brain.state == "PATROL"
+
+    # Stationary torso during PATROL triggers stall recovery (RETREAT -> TURN)
+    states: list[str] = []
+    for _ in range(85):
+        brain.step(0.02, data)
+        states.append(brain.state)
+    assert "RETREAT" in states
+
+
 def test_onnx_residual_policy_runs_50hz_inference(tmp_path: Path) -> None:
     """Verify OnnxResidualPolicy loads an exported .onnx and outputs bounded residuals."""
     onnx_path = tmp_path / "policy.onnx"
