@@ -50,12 +50,25 @@ def test_handle_key_event_action_toggles() -> None:
 
 
 def test_apply_tail_aim_inputs_updates_yaw_and_height_without_reaching() -> None:
-    """Verify Arrow keys aim azimuth 360-deg and height while keeping tail stowed."""
+    """Verify Arrow keys + Q/Z/C/V update 4-DOF tail parameters cleanly."""
     state = TeleopState()
-    apply_tail_aim_inputs(state, dt=1.0, yaw_left=True, yaw_right=False, up=True, down=False)
+    apply_tail_aim_inputs(
+        state,
+        dt=1.0,
+        yaw_left=True,
+        yaw_right=False,
+        up=True,
+        down=False,
+        radius_out=False,
+        radius_in=True,
+        wrist_down=True,
+        wrist_up=False,
+    )
     assert state.tail_reach is False
     assert state.tail_azimuth > 0.7
     assert state.tail_height > -0.036
+    assert state.tail_radius < 0.256
+    assert state.tail_pitch_bias > 2.35
 
 
 def test_apply_teleop_step_aims_and_extends_along_azimuth() -> None:

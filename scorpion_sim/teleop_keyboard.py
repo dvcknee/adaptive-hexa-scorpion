@@ -1,4 +1,4 @@
-"""Hold-to-move keyboard teleoperation with Arrow-key Aim, E Reach, and Magnet."""
+"""Hold-to-move keyboard teleoperation with 4-DOF 360-deg tail IK control."""
 
 import ctypes
 import sys
@@ -29,7 +29,7 @@ VK_DOWN = 0x28
 
 @dataclass
 class TeleopState:
-    """Teleoperation command state (WASD drive + Arrow aim + E reach + Magnet)."""
+    """Teleoperation command state (WASD drive + 4-DOF tail IK + magnet)."""
 
     vx_cmd: float = 0.0
     wz_cmd: float = 0.0
@@ -39,7 +39,9 @@ class TeleopState:
     locked_legs: set[int] = field(default_factory=set)
     tail_cmd: np.ndarray = field(default_factory=lambda: DEFAULT_STANDBY_POSE.copy())
     tail_azimuth: float = 0.0
+    tail_radius: float = 0.256
     tail_height: float = -0.036
+    tail_pitch_bias: float = 2.35
     _prev_down: set[str] = field(default_factory=set)
 
 
@@ -62,13 +64,21 @@ def apply_tail_aim_inputs(
     yaw_right: bool,
     up: bool,
     down: bool,
+    radius_out: bool = False,
+    radius_in: bool = False,
+    wrist_down: bool = False,
+    wrist_up: bool = False,
 ) -> None:
-    """Aim 360-deg tail azimuth (Left/Right arrows) and target height (Up/Down arrows)."""
+    """Steer 360-deg azimuth, height, radial reach (Q/Z), and wrist pitch (C/V)."""
     yaw_vel = (0.85 if yaw_left else 0.0) - (0.85 if yaw_right else 0.0)
     z_vel = (0.055 if up else 0.0) - (0.055 if down else 0.0)
+    r_vel = (0.10 if radius_out else 0.0) - (0.10 if radius_in else 0.0)
+    p_vel = (0.90 if wrist_down else 0.0) - (0.90 if wrist_up else 0.0)
 
     state.tail_azimuth = float(np.clip(state.tail_azimuth + yaw_vel * dt, -3.14, 3.14))
-    state.tail_height = float(np.clip(state.tail_height + z_vel * dt, -0.038, 0.20))
+    state.tail_height = float(np.clip(state.tail_height + z_vel * dt, -0.042, 0.20))
+    state.tail_radius = float(np.clip(state.tail_radius + r_vel * dt, 0.13, 0.27))
+    state.tail_pitch_bias = float(np.clip(state.tail_pitch_bias + p_vel * dt, 1.50, 3.05))
 
 
 def handle_key_event(state: TeleopState, keycode: int) -> None:
@@ -76,9 +86,12 @@ def handle_key_event(state: TeleopState, keycode: int) -> None:
     char = chr(keycode).upper() if 32 <= keycode <= 126 else ""
     if char == "E":
         state.tail_reach = not state.tail_reach
+        if state.tail_reach and state.tail_radius < 0.14:
+            state.tail_radius = 0.256
         print(
             f"[Teleop] Tail Reach: {'EXTENDED' if state.tail_reach else 'STOWED'} "
-            f"(yaw={np.degrees(state.tail_azimuth):.0f} deg, z={state.tail_height:+.3f} m)"
+            f"(yaw={np.degrees(state.tail_azimuth):.0f} deg, "
+            f"r={state.tail_radius:.2f} m, z={state.tail_height:+.3f} m)"
         )
     elif char == "G":
         state.gripper_closed = not state.gripper_closed
@@ -97,7 +110,7 @@ def handle_key_event(state: TeleopState, keycode: int) -> None:
 
 
 def poll_windows_keys(state: TeleopState, dt: float) -> None:
-    """Poll WASD drive, Arrow-key tail aim, and E/G/M/1..8 toggles on Windows."""
+    """Poll WASD drive, Arrow+QZCV tail control, and E/G/M/1..8 toggles on Windows."""
     if sys.platform != "win32":
         return
     user32 = ctypes.windll.user32
@@ -115,6 +128,10 @@ def poll_windows_keys(state: TeleopState, dt: float) -> None:
         yaw_right=bool(user32.GetAsyncKeyState(VK_RIGHT) & 0x8000),
         up=bool(user32.GetAsyncKeyState(VK_UP) & 0x8000),
         down=bool(user32.GetAsyncKeyState(VK_DOWN) & 0x8000),
+        radius_out=bool(user32.GetAsyncKeyState(ord("Q")) & 0x8000),
+        radius_in=bool(user32.GetAsyncKeyState(ord("Z")) & 0x8000),
+        wrist_down=bool(user32.GetAsyncKeyState(ord("C")) & 0x8000),
+        wrist_up=bool(user32.GetAsyncKeyState(ord("V")) & 0x8000),
     )
     for key in ACTION_KEYS:
         is_down = bool(user32.GetAsyncKeyState(ord(key)) & 0x8000)
@@ -135,7 +152,7 @@ def apply_teleop_step(
     torso_id: int,
     magnet: ElectromagnetController | None = None,
 ) -> None:
-    """Execute one teleop control step with 3-finger Fin-Ray + electromagnet."""
+    """Execute one teleop control step with coordinated 4-DOF tail IK."""
     if abs(state.vx_cmd) > 1e-3 or abs(state.wz_cmd) > 1e-3:
         leg_targets = gait.step(model.opt.timestep, vx_cmd=state.vx_cmd, wz_cmd=state.wz_cmd)
     else:
@@ -150,26 +167,27 @@ def apply_teleop_step(
     if state.tail_reach:
         torso_pos = data.xpos[torso_id]
         rot = data.xmat[torso_id].reshape(3, 3)
-        reach_radius = 0.256 - 0.45 * max(0.0, state.tail_height)
+        effective_radius = max(0.12, state.tail_radius - 0.45 * max(0.0, state.tail_height))
         local_target = np.array(
             [
-                TAIL_BASE_X + reach_radius * np.cos(state.tail_azimuth),
-                reach_radius * np.sin(state.tail_azimuth),
+                TAIL_BASE_X + effective_radius * np.cos(state.tail_azimuth),
+                effective_radius * np.sin(state.tail_azimuth),
                 state.tail_height,
             ],
             dtype=np.float64,
         )
         target_world = torso_pos + rot @ local_target
-        pitch_target = 2.35 if state.tail_height < 0.04 else None
+        pitch_target = state.tail_pitch_bias if state.tail_height < 0.04 else None
         desired_tail, _ = ik.solve(data, target_world, target_pitch=pitch_target)
     else:
-        height_offset = np.clip(state.tail_height, -0.04, 0.20)
+        # Coordinated 3-segment stow/aim curve reflecting azimuth, height, and wrist curl
+        h_norm = float(np.clip((state.tail_height + 0.04) / 0.24, 0.0, 1.0))
         desired_tail = np.array(
             [
                 state.tail_azimuth,
-                0.55 - 1.5 * height_offset,
-                0.75,
-                0.80,
+                0.75 - 0.50 * h_norm,
+                1.05 - 0.45 * h_norm,
+                0.55 + 0.35 * (state.tail_pitch_bias - 2.35),
             ],
             dtype=np.float64,
         )
@@ -183,7 +201,7 @@ def apply_teleop_step(
 
 
 def main() -> None:
-    """Launch MuJoCo viewer with WASD drive, Arrow tail aim, E reach, G grip, M magnet."""
+    """Launch MuJoCo viewer with WASD drive + full 4-DOF tail control."""
     model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
     data = mujoco.MjData(model)
     apply_default_pose(model, data)
@@ -201,7 +219,9 @@ def main() -> None:
         "  Hold A / D     : Turn Left / Turn Right (release to stop)\n"
         "  Hold Left/Right: Aim Tail 360-deg Left / Right\n"
         "  Hold Up/Down   : Aim Tail Height Up / Down\n"
-        "  Press E        : Extend / Retract Tail toward Aimed Direction\n"
+        "  Hold Q / Z     : Extend Out / Pull Closer (Radius 0.13-0.27 m)\n"
+        "  Hold C / V     : Curl Wrist Down / Tilt Wrist Up\n"
+        "  Press E        : Extend / Retract Tail toward Aimed Target\n"
         "  Press G        : Toggle 3-Finger Fin-Ray Gripper Close / Open\n"
         "  Press M        : Toggle Center Electromagnet ON / OFF\n"
         "  Press 1..8     : Toggle Leg Lock (" + ", ".join(LEG_NAMES) + ")\n"
