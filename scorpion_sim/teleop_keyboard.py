@@ -41,7 +41,6 @@ class TeleopState:
     tail_azimuth: float = 0.0
     tail_radius: float = 0.256
     tail_height: float = -0.036
-    tail_pitch_bias: float = 2.35
     _prev_down: set[str] = field(default_factory=set)
 
 
@@ -66,19 +65,23 @@ def apply_tail_aim_inputs(
     down: bool,
     radius_out: bool = False,
     radius_in: bool = False,
-    wrist_down: bool = False,
-    wrist_up: bool = False,
 ) -> None:
-    """Steer 360-deg azimuth, height, radial reach (Q/Z), and wrist pitch (C/V)."""
+    """Steer 360-deg azimuth, height, and radial reach (Q/Z); wrist pitch is automatic."""
     yaw_vel = (0.85 if yaw_left else 0.0) - (0.85 if yaw_right else 0.0)
     z_vel = (0.055 if up else 0.0) - (0.055 if down else 0.0)
     r_vel = (0.10 if radius_out else 0.0) - (0.10 if radius_in else 0.0)
-    p_vel = (0.90 if wrist_down else 0.0) - (0.90 if wrist_up else 0.0)
 
     state.tail_azimuth = float(np.clip(state.tail_azimuth + yaw_vel * dt, -3.14, 3.14))
     state.tail_height = float(np.clip(state.tail_height + z_vel * dt, -0.042, 0.20))
     state.tail_radius = float(np.clip(state.tail_radius + r_vel * dt, 0.13, 0.27))
-    state.tail_pitch_bias = float(np.clip(state.tail_pitch_bias + p_vel * dt, 1.50, 3.05))
+
+
+def compute_auto_pitch(radius: float, height: float) -> float | None:
+    """Compute wrist pitch automatically from radial reach and target height."""
+    if height >= 0.04:
+        return None
+    t = float(np.clip((radius - 0.13) / (0.27 - 0.13), 0.0, 1.0))
+    return 2.85 - 0.65 * t
 
 
 def handle_key_event(state: TeleopState, keycode: int) -> None:
@@ -130,8 +133,6 @@ def poll_windows_keys(state: TeleopState, dt: float) -> None:
         down=bool(user32.GetAsyncKeyState(VK_DOWN) & 0x8000),
         radius_out=bool(user32.GetAsyncKeyState(ord("Q")) & 0x8000),
         radius_in=bool(user32.GetAsyncKeyState(ord("Z")) & 0x8000),
-        wrist_down=bool(user32.GetAsyncKeyState(ord("C")) & 0x8000),
-        wrist_up=bool(user32.GetAsyncKeyState(ord("V")) & 0x8000),
     )
     for key in ACTION_KEYS:
         is_down = bool(user32.GetAsyncKeyState(ord(key)) & 0x8000)
@@ -177,17 +178,17 @@ def apply_teleop_step(
             dtype=np.float64,
         )
         target_world = torso_pos + rot @ local_target
-        pitch_target = state.tail_pitch_bias if state.tail_height < 0.04 else None
+        pitch_target = compute_auto_pitch(effective_radius, state.tail_height)
         desired_tail, _ = ik.solve(data, target_world, target_pitch=pitch_target)
     else:
-        # Coordinated 3-segment stow/aim curve reflecting azimuth, height, and wrist curl
+        # Coordinated 3-segment stow/aim curve reflecting azimuth and height
         h_norm = float(np.clip((state.tail_height + 0.04) / 0.24, 0.0, 1.0))
         desired_tail = np.array(
             [
                 state.tail_azimuth,
                 0.75 - 0.50 * h_norm,
                 1.05 - 0.45 * h_norm,
-                0.55 + 0.35 * (state.tail_pitch_bias - 2.35),
+                0.55,
             ],
             dtype=np.float64,
         )
@@ -220,7 +221,6 @@ def main() -> None:
         "  Hold Left/Right: Aim Tail 360-deg Left / Right\n"
         "  Hold Up/Down   : Aim Tail Height Up / Down\n"
         "  Hold Q / Z     : Extend Out / Pull Closer (Radius 0.13-0.27 m)\n"
-        "  Hold C / V     : Curl Wrist Down / Tilt Wrist Up\n"
         "  Press E        : Extend / Retract Tail toward Aimed Target\n"
         "  Press G        : Toggle 3-Finger Fin-Ray Gripper Close / Open\n"
         "  Press M        : Toggle Center Electromagnet ON / OFF\n"

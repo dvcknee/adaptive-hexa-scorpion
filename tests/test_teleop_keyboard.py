@@ -10,6 +10,7 @@ from scorpion_sim.teleop_keyboard import (
     apply_drive_inputs,
     apply_tail_aim_inputs,
     apply_teleop_step,
+    compute_auto_pitch,
     handle_key_event,
 )
 from scorpion_sim.view_model import DEFAULT_SCENE_PATH, apply_default_pose
@@ -50,7 +51,7 @@ def test_handle_key_event_action_toggles() -> None:
 
 
 def test_apply_tail_aim_inputs_updates_yaw_and_height_without_reaching() -> None:
-    """Verify Arrow keys + Q/Z/C/V update 4-DOF tail parameters cleanly."""
+    """Verify Arrow keys + Q/Z update tail parameters and auto-pitch adapts to radius."""
     state = TeleopState()
     apply_tail_aim_inputs(
         state,
@@ -61,14 +62,13 @@ def test_apply_tail_aim_inputs_updates_yaw_and_height_without_reaching() -> None
         down=False,
         radius_out=False,
         radius_in=True,
-        wrist_down=True,
-        wrist_up=False,
     )
     assert state.tail_reach is False
     assert state.tail_azimuth > 0.7
     assert state.tail_height > -0.036
     assert state.tail_radius < 0.256
-    assert state.tail_pitch_bias > 2.35
+    assert compute_auto_pitch(0.14, 0.0) > compute_auto_pitch(0.26, 0.0)
+    assert compute_auto_pitch(0.20, 0.08) is None
 
 
 def test_apply_teleop_step_aims_and_extends_along_azimuth() -> None:
