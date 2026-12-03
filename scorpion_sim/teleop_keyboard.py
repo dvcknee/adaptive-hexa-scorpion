@@ -181,14 +181,14 @@ def apply_teleop_step(
         pitch_target = compute_auto_pitch(effective_radius, state.tail_height)
         desired_tail, _ = ik.solve(data, target_world, target_pitch=pitch_target)
     else:
-        # Coordinated 3-segment stow/aim curve reflecting azimuth and height
+        # Upright high stow/aim arch so 360-deg tail_yaw clears all 8 high-knee legs
         h_norm = float(np.clip((state.tail_height + 0.04) / 0.24, 0.0, 1.0))
         desired_tail = np.array(
             [
                 state.tail_azimuth,
-                0.75 - 0.50 * h_norm,
-                1.05 - 0.45 * h_norm,
-                0.55,
+                0.18 - 0.15 * h_norm,
+                0.70 - 0.30 * h_norm,
+                0.90,
             ],
             dtype=np.float64,
         )
