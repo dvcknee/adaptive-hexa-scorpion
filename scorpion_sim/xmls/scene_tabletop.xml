@@ -19,10 +19,22 @@
     <!-- Dark industrial tabletop (1.2m x 1.2m) with real drop-off edges -->
     <geom name="tabletop" type="box" pos="0 0 -0.02" size="0.60 0.60 0.02" material="table_mat" condim="3" friction="0.9 0.005 0.0001"/>
 
-    <!-- 50g target object inside the front pincer bay -->
+    <!-- 50g target cube inside the front pincer bay -->
     <body name="target_cube" pos="0.155 0.0 0.016">
       <freejoint name="target_free"/>
       <geom name="target_geom" type="box" size="0.015 0.015 0.015" mass="0.05" rgba="0.85 0.62 0.15 1" friction="1.0 0.005 0.0001"/>
+    </body>
+
+    <!-- Larger 5.0cm cylinder on the left within tail reach -->
+    <body name="large_cylinder" pos="0.04 0.19 0.021">
+      <freejoint name="cylinder_free"/>
+      <geom name="cylinder_geom" type="cylinder" size="0.025 0.020" mass="0.06" rgba="0.20 0.68 0.85 1" condim="4" friction="1.4 0.02 0.001"/>
+    </body>
+
+    <!-- Small flat steel plate behind the scorpion (at rear E reach) to test electromagnet -->
+    <body name="metal_plate" pos="-0.35 0.0 0.006">
+      <freejoint name="metal_free"/>
+      <geom name="metal_geom" type="cylinder" size="0.016 0.005" mass="0.025" rgba="0.72 0.75 0.80 1" friction="1.0 0.005 0.0001"/>
     </body>
   </worldbody>
 </mujoco>
