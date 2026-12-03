@@ -8,7 +8,7 @@ history_len = 4
 friction_min = 0.45
 friction_max = 1.25
 max_locked_legs = 2
-fault_prob = 0.65
+fault_prob = 0.35
 max_tail_payload_n = 1.0
 
 [ppo]

@@ -37,6 +37,7 @@ def train_ppo(
     n_envs: int | None = None,
     out_dir: Path = Path("runs/ppo_scorpion"),
     onnx_out: Path | None = Path("models/scorpion_residual.onnx"),
+    resume_from: Path | None = None,
 ) -> Path:
     """Train Residual PPO on parallel CPU workers and optionally export ONNX."""
     cfg = load_train_config(config_path)
@@ -66,24 +67,30 @@ def train_ppo(
     else:
         vec_env = DummyVecEnv([make_env(env_cfg, rand_cfg, 100)])
 
-    model = PPO(
-        "MlpPolicy",
-        vec_env,
-        learning_rate=float(ppo_section["learning_rate"]),
-        n_steps=int(ppo_section["n_steps"]),
-        batch_size=int(ppo_section["batch_size"]),
-        n_epochs=int(ppo_section["n_epochs"]),
-        gamma=float(ppo_section["gamma"]),
-        gae_lambda=float(ppo_section["gae_lambda"]),
-        clip_range=float(ppo_section["clip_range"]),
-        ent_coef=float(ppo_section["ent_coef"]),
-        policy_kwargs={"net_arch": list(ppo_section["net_arch"])},
-        device="cpu",
-        verbose=1,
-    )
+    if resume_from is not None and resume_from.exists():
+        model = PPO.load(str(resume_from), env=vec_env, device="cpu")
+    else:
+        model = PPO(
+            "MlpPolicy",
+            vec_env,
+            learning_rate=float(ppo_section["learning_rate"]),
+            n_steps=int(ppo_section["n_steps"]),
+            batch_size=int(ppo_section["batch_size"]),
+            n_epochs=int(ppo_section["n_epochs"]),
+            gamma=float(ppo_section["gamma"]),
+            gae_lambda=float(ppo_section["gae_lambda"]),
+            clip_range=float(ppo_section["clip_range"]),
+            ent_coef=float(ppo_section["ent_coef"]),
+            policy_kwargs={"net_arch": list(ppo_section["net_arch"])},
+            device="cpu",
+            verbose=1,
+        )
 
     try:
-        model.learn(total_timesteps=steps)
+        model.learn(
+            total_timesteps=steps,
+            reset_num_timesteps=(resume_from is None or not resume_from.exists()),
+        )
         out_dir.mkdir(parents=True, exist_ok=True)
         model_path = out_dir / "model.zip"
         model.save(str(model_path))
@@ -103,6 +110,7 @@ def main() -> None:
     parser.add_argument("--n-envs", type=int, default=None)
     parser.add_argument("--out-dir", type=Path, default=Path("runs/ppo_scorpion"))
     parser.add_argument("--onnx-out", type=Path, default=Path("models/scorpion_residual.onnx"))
+    parser.add_argument("--resume", type=Path, default=None)
     args = parser.parse_args()
 
     model_path = train_ppo(
@@ -111,6 +119,7 @@ def main() -> None:
         n_envs=args.n_envs,
         out_dir=args.out_dir,
         onnx_out=args.onnx_out,
+        resume_from=args.resume,
     )
     print(f"Saved PPO checkpoint to: {model_path}")
 

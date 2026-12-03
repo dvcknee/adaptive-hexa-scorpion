@@ -184,10 +184,11 @@ class ScorpionResidualEnv(gym.Env):
         vx_target = self.vx_cmd * self.cfg.nominal_vx
         wz_target = self.wz_cmd * self.cfg.nominal_wz
         r_lin = float(np.exp(-15.0 * (vel_body[0] - vx_target) ** 2))
-        r_ang = float(np.exp(-3.0 * (gyro[2] - wz_target) ** 2))
-        p_lat = -0.8 * float(vel_body[1] ** 2)
+        r_ang = float(np.exp(-4.0 * (gyro[2] - wz_target) ** 2))
+        p_lat = -1.4 * float(vel_body[1] ** 2)
         p_ori = -2.0 * float(proj_grav[0] ** 2 + proj_grav[1] ** 2)
-        p_act = -0.02 * float(np.sum(action_arr**2))
+        act_weight = 0.015 if self.perturbation.locked_legs else 0.05
+        p_act = -act_weight * float(np.sum(action_arr**2))
         p_smooth = -0.05 * float(np.sum((action_arr - self.prev_action) ** 2))
         reward = 0.5 + 1.5 * r_lin + 0.8 * r_ang + p_lat + p_ori + p_act + p_smooth
 
