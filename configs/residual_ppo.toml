@@ -1,0 +1,25 @@
+[env]
+frame_skip = 10
+max_episode_steps = 400
+residual_scale = 0.25
+history_len = 4
+
+[randomization]
+friction_min = 0.45
+friction_max = 1.25
+max_locked_legs = 2
+fault_prob = 0.65
+max_tail_payload_n = 1.0
+
+[ppo]
+n_envs = 12
+total_timesteps = 600000
+learning_rate = 3e-4
+n_steps = 512
+batch_size = 512
+n_epochs = 10
+gamma = 0.99
+gae_lambda = 0.95
+clip_range = 0.2
+ent_coef = 0.005
+net_arch = [128, 128]
