@@ -43,10 +43,11 @@ class ElectromagnetController:
         for bid in self.target_body_ids:
             delta = pad_pos - data.xpos[bid]
             dist = float(np.linalg.norm(delta))
-            if 1e-4 < dist < 0.045:
+            if 1e-4 < dist < 0.065:
                 direction = delta / dist
-                pull = min(2.2, 0.08 / (dist * dist + 0.015))
-                data.xfrc_applied[bid, :3] = pull * direction
+                pull = min(0.95, 0.06 / (dist * dist + 0.020))
+                vel_damp = -0.35 * data.cvel[bid, 3:6]
+                data.xfrc_applied[bid, :3] = pull * direction + vel_damp
 
 
 class TailIKSolver:

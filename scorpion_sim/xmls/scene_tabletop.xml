@@ -31,8 +31,8 @@
       <geom name="cylinder_geom" type="cylinder" size="0.025 0.020" mass="0.06" rgba="0.20 0.68 0.85 1" condim="4" friction="1.4 0.02 0.001"/>
     </body>
 
-    <!-- Small flat steel plate behind the scorpion to test electromagnet -->
-    <body name="metal_plate" pos="-0.28 0.0 0.006">
+    <!-- Small flat steel plate behind the scorpion (at rear E reach) to test electromagnet -->
+    <body name="metal_plate" pos="-0.35 0.0 0.006">
       <freejoint name="metal_free"/>
       <geom name="metal_geom" type="cylinder" size="0.016 0.005" mass="0.025" rgba="0.72 0.75 0.80 1" friction="1.0 0.005 0.0001"/>
     </body>

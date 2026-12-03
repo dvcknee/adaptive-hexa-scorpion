@@ -4,7 +4,11 @@ import mujoco
 import numpy as np
 
 from scorpion_sim.env.baseline_tetrapod import TetrapodGait
-from scorpion_sim.env.tail_ik import GRIPPER_CLOSE_CMD, TailIKSolver
+from scorpion_sim.env.tail_ik import (
+    GRIPPER_CLOSE_CMD,
+    ElectromagnetController,
+    TailIKSolver,
+)
 from scorpion_sim.teleop_keyboard import (
     TeleopState,
     apply_drive_inputs,
@@ -119,3 +123,34 @@ def test_teleop_grab_and_e_retract_lifts_50g_cube() -> None:
         mujoco.mj_step(model, data)
 
     assert float(data.xpos[cube_id, 2]) > 0.080
+
+
+def test_electromagnet_picks_up_rear_metal_plate() -> None:
+    """Verify M electromagnet attracts and lifts the flat metal plate behind the scorpion."""
+    model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
+    data = mujoco.MjData(model)
+    apply_default_pose(model, data)
+    mujoco.mj_forward(model, data)
+
+    gait = TetrapodGait(model)
+    ik = TailIKSolver(model)
+    magnet = ElectromagnetController(model)
+    state = TeleopState(tail_azimuth=3.14, tail_reach=True)
+    torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
+    metal_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "metal_plate")
+
+    for _ in range(1400):
+        apply_teleop_step(model, data, gait, ik, state, torso_id, magnet=magnet)
+        mujoco.mj_step(model, data)
+
+    state.magnet_on = True
+    for _ in range(300):
+        apply_teleop_step(model, data, gait, ik, state, torso_id, magnet=magnet)
+        mujoco.mj_step(model, data)
+
+    state.tail_height = 0.08
+    for _ in range(800):
+        apply_teleop_step(model, data, gait, ik, state, torso_id, magnet=magnet)
+        mujoco.mj_step(model, data)
+
+    assert float(data.xpos[metal_id, 2]) > 0.060
