@@ -11,9 +11,9 @@ SCENE_PATH = Path(__file__).resolve().parents[1] / "scorpion_sim" / "xmls" / "sc
 
 
 def test_mjcf_loads_expected_contract() -> None:
-    """Verify actuator, sensor, and site counts match the 6-leg + 4-DOF tail spec."""
+    """Verify actuator, sensor, and site counts match the 8-leg + 4-DOF tail spec."""
     model = mujoco.MjModel.from_xml_path(str(SCENE_PATH))
-    assert model.nu == 17  # 12 leg servos + 4 tail joints + 1 gripper
+    assert model.nu == 21  # 16 leg servos + 4 tail joints + 1 gripper
     assert model.nsensor == 5  # imu_quat, imu_gyro, imu_acc, cliff_left, cliff_right
     assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "tail_tip") >= 0
     assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, "front_cam") >= 0
@@ -34,7 +34,7 @@ def test_standing_stability_10_seconds() -> None:
 
     torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
     torso_z = float(data.xpos[torso_id, 2])
-    assert 0.035 < torso_z < 0.095
+    assert 0.028 < torso_z < 0.085
 
     cliff_l_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SENSOR, "cliff_left")
     cliff_r_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SENSOR, "cliff_right")

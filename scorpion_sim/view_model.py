@@ -8,8 +8,8 @@ import mujoco.viewer
 
 DEFAULT_SCENE_PATH = Path(__file__).resolve().parent / "xmls" / "scene_tabletop.xml"
 
-# Curled tail posture (yaw, pitch1, pitch2, pitch3, gripper)
-DEFAULT_TAIL_CTRL = (0.0, 0.75, 1.05, 0.85, 0.0)
+# Curled scorpion tail arch (yaw, pitch1, pitch2, pitch3, gripper)
+DEFAULT_TAIL_CTRL = (0.0, 0.55, 1.35, 1.15, 0.0)
 
 
 def apply_default_pose(model: mujoco.MjModel, data: mujoco.MjData) -> None:
