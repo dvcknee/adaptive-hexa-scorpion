@@ -168,17 +168,29 @@ def apply_teleop_step(
     if state.tail_reach:
         torso_pos = data.xpos[torso_id]
         rot = data.xmat[torso_id].reshape(3, 3)
-        effective_radius = max(0.12, state.tail_radius - 0.45 * max(0.0, state.tail_height))
+        # Keep radial clearance outside side high-knee legs when lowered
+        min_r = 0.21 if (0.35 < abs(state.tail_azimuth) < 2.55 and state.tail_height < 0.05) else 0.14
+        base_r = max(min_r, state.tail_radius)
+        effective_radius = max(min_r, base_r - 0.45 * max(0.0, state.tail_height))
+
+        # Two-stage clearance: extend high above legs/pincers before descending to target
+        tip_local = rot.T @ (data.site_xpos[ik.tip_site_id] - torso_pos)
+        cur_r = float(np.hypot(tip_local[0] - TAIL_BASE_X, tip_local[1]))
+        if state.tail_height < 0.04 and cur_r < effective_radius - 0.035:
+            cmd_height = 0.085
+        else:
+            cmd_height = state.tail_height
+
         local_target = np.array(
             [
                 TAIL_BASE_X + effective_radius * np.cos(state.tail_azimuth),
                 effective_radius * np.sin(state.tail_azimuth),
-                state.tail_height,
+                cmd_height,
             ],
             dtype=np.float64,
         )
         target_world = torso_pos + rot @ local_target
-        pitch_target = compute_auto_pitch(effective_radius, state.tail_height)
+        pitch_target = compute_auto_pitch(effective_radius, cmd_height)
         desired_tail, _ = ik.solve(data, target_world, target_pitch=pitch_target)
     else:
         # Upright high stow/aim arch so 360-deg tail_yaw clears all 8 high-knee legs
