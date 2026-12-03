@@ -1,0 +1,359 @@
+<mujoco model="adaptive_scorpion_crimson_mecha">
+  <compiler angle="radian" coordinate="local" inertiafromgeom="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <asset>
+    <material name="mat_chassis" rgba="0.10 0.11 0.13 1" specular="0.35" shininess="0.45"/>
+    <material name="mat_plate" rgba="0.22 0.24 0.28 1" specular="0.55" shininess="0.65"/>
+    <material name="mat_claw" rgba="0.14 0.16 0.19 1" specular="0.45" shininess="0.55"/>
+    <material name="mat_leg" rgba="0.18 0.20 0.24 1" specular="0.45" shininess="0.55"/>
+    <material name="mat_tail" rgba="0.14 0.15 0.18 1" specular="0.5" shininess="0.6"/>
+    <material name="mat_armor" rgba="0.11 0.12 0.15 1" specular="0.5" shininess="0.6"/>
+    <material name="mat_titanium" rgba="0.36 0.39 0.44 1" specular="0.75" shininess="0.85"/>
+    <material name="mat_servo" rgba="0.06 0.07 0.08 1" specular="0.3" shininess="0.4"/>
+    <material name="mat_crimson" rgba="0.82 0.10 0.12 1" specular="0.65" shininess="0.75"/>
+  </asset>
+
+  <default>
+    <joint damping="0.04" armature="0.001" frictionloss="0.01"/>
+    <geom condim="3" friction="0.9 0.005 0.0001" margin="0.001"/>
+
+    <!-- Collision classes -->
+    <default class="body_chassis">
+      <geom material="mat_chassis" density="900"/>
+    </default>
+    <default class="body_plate">
+      <geom material="mat_plate" density="750"/>
+    </default>
+    <default class="claw_sensor">
+      <geom material="mat_claw" density="550"/>
+    </default>
+    <default class="leg_link">
+      <geom material="mat_leg" density="750"/>
+    </default>
+    <default class="leg_foot">
+      <geom type="sphere" size="0.0075" rgba="0.05 0.05 0.06 1" friction="1.15 0.005 0.0001" density="1100"/>
+    </default>
+    <default class="tail_link">
+      <geom material="mat_tail" density="680"/>
+    </default>
+
+    <!-- Visual-only mechanical detail classes -->
+    <default class="vis_armor">
+      <geom contype="0" conaffinity="0" mass="0" material="mat_armor"/>
+    </default>
+    <default class="vis_titanium">
+      <geom contype="0" conaffinity="0" mass="0" material="mat_titanium"/>
+    </default>
+    <default class="vis_servo">
+      <geom contype="0" conaffinity="0" mass="0" material="mat_servo"/>
+    </default>
+    <default class="vis_crimson">
+      <geom contype="0" conaffinity="0" mass="0" material="mat_crimson"/>
+    </default>
+
+    <!-- Actuator classes -->
+    <default class="leg_servo">
+      <position kp="6.5" dampratio="1" forcerange="-0.35 0.35"/>
+    </default>
+    <default class="tail_base_servo">
+      <position kp="14.0" dampratio="1" forcerange="-1.20 1.20"/>
+    </default>
+    <default class="tail_distal_servo">
+      <position kp="5.0" dampratio="1" forcerange="-0.35 0.35"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <body name="torso" pos="0 0 0.056">
+      <freejoint name="root_free"/>
+
+      <!-- Core collision chassis -->
+      <geom name="prosoma" type="box" pos="0.025 0 0.0" size="0.045 0.032 0.012" class="body_chassis"/>
+      <geom name="head_plate" type="box" pos="0.072 0 0.001" size="0.015 0.022 0.010" class="body_plate"/>
+      <geom name="mesosoma_1" type="box" pos="-0.032 0 0.002" size="0.020 0.030 0.012" class="body_plate"/>
+      <geom name="mesosoma_2" type="box" pos="-0.062 0 0.004" size="0.018 0.024 0.011" class="body_chassis"/>
+      <geom name="mesosoma_3" type="box" pos="-0.088 0 0.006" size="0.015 0.018 0.010" class="body_plate"/>
+
+      <!-- Rear battery counterweight with segmented black & crimson carapace -->
+      <geom name="battery_counterweight" type="box" pos="-0.050 0 -0.002" size="0.024 0.022 0.010" rgba="0.08 0.09 0.11 1" mass="0.22"/>
+      <geom name="dorsal_plate_front" type="box" pos="0.038 0 0.014" size="0.032 0.024 0.004" euler="0 0.08 0" class="vis_armor"/>
+      <geom name="dorsal_crimson_l" type="box" pos="0.030 0.014 0.018" size="0.024 0.006 0.002" euler="0 0.08 0" class="vis_crimson"/>
+      <geom name="dorsal_crimson_r" type="box" pos="0.030 -0.014 0.018" size="0.024 0.006 0.002" euler="0 0.08 0" class="vis_crimson"/>
+      <geom name="dorsal_spine_1" type="box" pos="-0.014 0 0.017" size="0.016 0.022 0.004" euler="0 -0.10 0" class="vis_titanium"/>
+      <geom name="dorsal_rib_1" type="box" pos="-0.014 0 0.021" size="0.010 0.016 0.002" euler="0 -0.10 0" class="vis_crimson"/>
+      <geom name="dorsal_spine_2" type="box" pos="-0.046 0 0.019" size="0.015 0.018 0.004" euler="0 -0.12 0" class="vis_armor"/>
+      <geom name="dorsal_rib_2" type="box" pos="-0.046 0 0.023" size="0.009 0.013 0.002" euler="0 -0.12 0" class="vis_crimson"/>
+      <geom name="dorsal_spine_3" type="box" pos="-0.076 0 0.021" size="0.013 0.014 0.004" euler="0 -0.14 0" class="vis_titanium"/>
+
+      <!-- Front visor & optic camera housing -->
+      <site name="imu_site" pos="0.010 0 0.014" size="0.004" rgba="0 1 0 1"/>
+      <camera name="front_cam" pos="0.088 0 0.014" euler="0 1.25 -1.5708" fovy="65"/>
+      <geom name="cam_housing" type="box" pos="0.082 0 0.007" size="0.010 0.014 0.007" class="vis_servo"/>
+      <geom name="visor_eye_l" type="box" pos="0.092 0.009 0.008" size="0.002 0.005 0.003" class="vis_crimson"/>
+      <geom name="visor_eye_r" type="box" pos="0.092 -0.009 0.008" size="0.002 0.005 0.003" class="vis_crimson"/>
+
+      <!-- Wide Open Mechanical Front Pincers (fixed sensor mounts, compact bay) -->
+      <body name="claw_left" pos="0.068 0.026 0.001">
+        <geom name="claw_l_hub" type="cylinder" pos="0.005 0.005 0" size="0.008 0.007" class="vis_titanium"/>
+        <geom name="claw_l_arm" type="box" pos="0.015 0.018 0.002" size="0.018 0.007 0.006" euler="0 0 0.78" class="claw_sensor"/>
+        <geom name="claw_l_elbow" type="cylinder" pos="0.028 0.032 0.002" size="0.009 0.008" class="vis_titanium"/>
+        <geom name="claw_l_forearm" type="box" pos="0.044 0.030 -0.001" size="0.016 0.0085 0.0075" euler="0 0 -0.16" class="vis_armor"/>
+        <geom name="claw_l_forearm_trim" type="box" pos="0.044 0.034 0.004" size="0.012 0.0035 0.0025" euler="0 0 -0.16" class="vis_crimson"/>
+        <geom name="claw_l_palm" type="box" pos="0.062 0.025 -0.003" size="0.014 0.011 0.007" euler="0 0 -0.30" class="claw_sensor"/>
+        <!-- Open C-jaw blades -->
+        <geom name="claw_l_blade_out" type="box" pos="0.076 0.028 -0.003" size="0.013 0.0035 0.0045" euler="0 0 -0.08" class="vis_titanium"/>
+        <geom name="claw_l_tip_out" type="box" pos="0.088 0.022 -0.003" size="0.009 0.003 0.0035" euler="0 0 -0.55" class="vis_crimson"/>
+        <geom name="claw_l_blade_in" type="box" pos="0.074 0.014 -0.003" size="0.012 0.003 0.0035" euler="0 0 -0.45" class="vis_titanium"/>
+        <site name="cliff_left_site" pos="0.078 0.020 -0.010" zaxis="0 0 -1" size="0.003" rgba="1 0.1 0.1 1"/>
+      </body>
+
+      <body name="claw_right" pos="0.068 -0.026 0.001">
+        <geom name="claw_r_hub" type="cylinder" pos="0.005 -0.005 0" size="0.008 0.007" class="vis_titanium"/>
+        <geom name="claw_r_arm" type="box" pos="0.015 -0.018 0.002" size="0.018 0.007 0.006" euler="0 0 -0.78" class="claw_sensor"/>
+        <geom name="claw_r_elbow" type="cylinder" pos="0.028 -0.032 0.002" size="0.009 0.008" class="vis_titanium"/>
+        <geom name="claw_r_forearm" type="box" pos="0.044 -0.030 -0.001" size="0.016 0.0085 0.0075" euler="0 0 0.16" class="vis_armor"/>
+        <geom name="claw_r_forearm_trim" type="box" pos="0.044 -0.034 0.004" size="0.012 0.0035 0.0025" euler="0 0 0.16" class="vis_crimson"/>
+        <geom name="claw_r_palm" type="box" pos="0.062 -0.025 -0.003" size="0.014 0.011 0.007" euler="0 0 0.30" class="claw_sensor"/>
+        <!-- Open C-jaw blades -->
+        <geom name="claw_r_blade_out" type="box" pos="0.076 -0.028 -0.003" size="0.013 0.0035 0.0045" euler="0 0 0.08" class="vis_titanium"/>
+        <geom name="claw_r_tip_out" type="box" pos="0.088 -0.022 -0.003" size="0.009 0.003 0.0035" euler="0 0 0.55" class="vis_crimson"/>
+        <geom name="claw_r_blade_in" type="box" pos="0.074 -0.014 -0.003" size="0.012 0.003 0.0035" euler="0 0 0.45" class="vis_titanium"/>
+        <site name="cliff_right_site" pos="0.078 -0.020 -0.010" zaxis="0 0 -1" size="0.003" rgba="1 0.1 0.1 1"/>
+      </body>
+
+      <!-- 4 Left Legs (L1..L4): High-knee V-arch (~20 cm wide stance, ~4.4 cm X spacing) -->
+      <body name="leg_l1_coxa" pos="0.058 0.031 -0.002">
+        <joint name="l1_hip_yaw" type="hinge" axis="0 0 -1" range="-0.55 0.55"/>
+        <geom name="l1_servo_box" type="box" pos="0.002 0.008 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="l1_coxa_geom" type="capsule" fromto="0 0 0 0.004 0.020 0" size="0.0048" class="leg_link"/>
+        <body name="leg_l1_femur" pos="0.004 0.020 0">
+          <joint name="l1_femur_pitch" type="hinge" axis="1 0 0" range="-1.10 0.95"/>
+          <geom name="l1_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l1_femur_geom" type="capsule" fromto="0 0 0 0.006 0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="l1_femur_armor" type="box" pos="0.003 0.015 0.020" size="0.006 0.018 0.004" euler="-0.85 0 0" class="vis_crimson"/>
+          <geom name="l1_knee_hub" type="cylinder" pos="0.006 0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l1_tibia_geom" type="capsule" fromto="0.006 0.030 0.036 0.004 0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="l1_tibia_plate" type="box" pos="0.005 0.039 -0.002" size="0.005 0.005 0.034" euler="-0.22 0 0" class="vis_armor"/>
+          <geom name="l1_tibia_trim" type="box" pos="0.005 0.042 0.002" size="0.003 0.003 0.022" euler="-0.22 0 0" class="vis_crimson"/>
+          <geom name="l1_foot" pos="0.004 0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_l2_coxa" pos="0.022 0.032 -0.002">
+        <joint name="l2_hip_yaw" type="hinge" axis="0 0 -1" range="-0.55 0.55"/>
+        <geom name="l2_servo_box" type="box" pos="-0.001 0.009 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="l2_coxa_geom" type="capsule" fromto="0 0 0 -0.002 0.022 0" size="0.0048" class="leg_link"/>
+        <body name="leg_l2_femur" pos="-0.002 0.022 0">
+          <joint name="l2_femur_pitch" type="hinge" axis="1 0 0" range="-1.10 0.95"/>
+          <geom name="l2_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l2_femur_geom" type="capsule" fromto="0 0 0 -0.004 0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="l2_femur_armor" type="box" pos="-0.002 0.015 0.020" size="0.006 0.018 0.004" euler="-0.85 0 0" class="vis_crimson"/>
+          <geom name="l2_knee_hub" type="cylinder" pos="-0.004 0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l2_tibia_geom" type="capsule" fromto="-0.004 0.030 0.036 -0.008 0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="l2_tibia_plate" type="box" pos="-0.006 0.039 -0.002" size="0.005 0.005 0.034" euler="-0.22 0 0" class="vis_armor"/>
+          <geom name="l2_tibia_trim" type="box" pos="-0.006 0.042 0.002" size="0.003 0.003 0.022" euler="-0.22 0 0" class="vis_crimson"/>
+          <geom name="l2_foot" pos="-0.008 0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_l3_coxa" pos="-0.014 0.032 -0.002">
+        <joint name="l3_hip_yaw" type="hinge" axis="0 0 -1" range="-0.55 0.55"/>
+        <geom name="l3_servo_box" type="box" pos="-0.002 0.009 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="l3_coxa_geom" type="capsule" fromto="0 0 0 -0.005 0.022 0" size="0.0048" class="leg_link"/>
+        <body name="leg_l3_femur" pos="-0.005 0.022 0">
+          <joint name="l3_femur_pitch" type="hinge" axis="1 0 0" range="-1.10 0.95"/>
+          <geom name="l3_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l3_femur_geom" type="capsule" fromto="0 0 0 -0.008 0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="l3_femur_armor" type="box" pos="-0.004 0.015 0.020" size="0.006 0.018 0.004" euler="-0.85 0 0" class="vis_crimson"/>
+          <geom name="l3_knee_hub" type="cylinder" pos="-0.008 0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l3_tibia_geom" type="capsule" fromto="-0.008 0.030 0.036 -0.014 0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="l3_tibia_plate" type="box" pos="-0.011 0.039 -0.002" size="0.005 0.005 0.034" euler="-0.22 0 0" class="vis_armor"/>
+          <geom name="l3_tibia_trim" type="box" pos="-0.011 0.042 0.002" size="0.003 0.003 0.022" euler="-0.22 0 0" class="vis_crimson"/>
+          <geom name="l3_foot" pos="-0.014 0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_l4_coxa" pos="-0.050 0.030 -0.002">
+        <joint name="l4_hip_yaw" type="hinge" axis="0 0 -1" range="-0.55 0.55"/>
+        <geom name="l4_servo_box" type="box" pos="-0.004 0.009 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="l4_coxa_geom" type="capsule" fromto="0 0 0 -0.008 0.022 0" size="0.0048" class="leg_link"/>
+        <body name="leg_l4_femur" pos="-0.008 0.022 0">
+          <joint name="l4_femur_pitch" type="hinge" axis="1 0 0" range="-1.10 0.95"/>
+          <geom name="l4_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l4_femur_geom" type="capsule" fromto="0 0 0 -0.012 0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="l4_femur_armor" type="box" pos="-0.006 0.015 0.020" size="0.006 0.018 0.004" euler="-0.85 0 0" class="vis_crimson"/>
+          <geom name="l4_knee_hub" type="cylinder" pos="-0.012 0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="l4_tibia_geom" type="capsule" fromto="-0.012 0.030 0.036 -0.020 0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="l4_tibia_plate" type="box" pos="-0.016 0.039 -0.002" size="0.005 0.005 0.034" euler="-0.22 0 0" class="vis_armor"/>
+          <geom name="l4_tibia_trim" type="box" pos="-0.016 0.042 0.002" size="0.003 0.003 0.022" euler="-0.22 0 0" class="vis_crimson"/>
+          <geom name="l4_foot" pos="-0.020 0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <!-- 4 Right Legs (R1..R4): High-knee V-arch symmetric -->
+      <body name="leg_r1_coxa" pos="0.058 -0.031 -0.002">
+        <joint name="r1_hip_yaw" type="hinge" axis="0 0 1" range="-0.55 0.55"/>
+        <geom name="r1_servo_box" type="box" pos="0.002 -0.008 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="r1_coxa_geom" type="capsule" fromto="0 0 0 0.004 -0.020 0" size="0.0048" class="leg_link"/>
+        <body name="leg_r1_femur" pos="0.004 -0.020 0">
+          <joint name="r1_femur_pitch" type="hinge" axis="-1 0 0" range="-1.10 0.95"/>
+          <geom name="r1_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r1_femur_geom" type="capsule" fromto="0 0 0 0.006 -0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="r1_femur_armor" type="box" pos="0.003 -0.015 0.020" size="0.006 0.018 0.004" euler="0.85 0 0" class="vis_crimson"/>
+          <geom name="r1_knee_hub" type="cylinder" pos="0.006 -0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r1_tibia_geom" type="capsule" fromto="0.006 -0.030 0.036 0.004 -0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="r1_tibia_plate" type="box" pos="0.005 -0.039 -0.002" size="0.005 0.005 0.034" euler="0.22 0 0" class="vis_armor"/>
+          <geom name="r1_tibia_trim" type="box" pos="0.005 -0.042 0.002" size="0.003 0.003 0.022" euler="0.22 0 0" class="vis_crimson"/>
+          <geom name="r1_foot" pos="0.004 -0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_r2_coxa" pos="0.022 -0.032 -0.002">
+        <joint name="r2_hip_yaw" type="hinge" axis="0 0 1" range="-0.55 0.55"/>
+        <geom name="r2_servo_box" type="box" pos="-0.001 -0.009 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="r2_coxa_geom" type="capsule" fromto="0 0 0 -0.002 -0.022 0" size="0.0048" class="leg_link"/>
+        <body name="leg_r2_femur" pos="-0.002 -0.022 0">
+          <joint name="r2_femur_pitch" type="hinge" axis="-1 0 0" range="-1.10 0.95"/>
+          <geom name="r2_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r2_femur_geom" type="capsule" fromto="0 0 0 -0.004 -0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="r2_femur_armor" type="box" pos="-0.002 -0.015 0.020" size="0.006 0.018 0.004" euler="0.85 0 0" class="vis_crimson"/>
+          <geom name="r2_knee_hub" type="cylinder" pos="-0.004 -0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r2_tibia_geom" type="capsule" fromto="-0.004 -0.030 0.036 -0.008 -0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="r2_tibia_plate" type="box" pos="-0.006 -0.039 -0.002" size="0.005 0.005 0.034" euler="0.22 0 0" class="vis_armor"/>
+          <geom name="r2_tibia_trim" type="box" pos="-0.006 -0.042 0.002" size="0.003 0.003 0.022" euler="0.22 0 0" class="vis_crimson"/>
+          <geom name="r2_foot" pos="-0.008 -0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_r3_coxa" pos="-0.014 -0.032 -0.002">
+        <joint name="r3_hip_yaw" type="hinge" axis="0 0 1" range="-0.55 0.55"/>
+        <geom name="r3_servo_box" type="box" pos="-0.002 -0.009 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="r3_coxa_geom" type="capsule" fromto="0 0 0 -0.005 -0.022 0" size="0.0048" class="leg_link"/>
+        <body name="leg_r3_femur" pos="-0.005 -0.022 0">
+          <joint name="r3_femur_pitch" type="hinge" axis="-1 0 0" range="-1.10 0.95"/>
+          <geom name="r3_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r3_femur_geom" type="capsule" fromto="0 0 0 -0.008 -0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="r3_femur_armor" type="box" pos="-0.004 -0.015 0.020" size="0.006 0.018 0.004" euler="0.85 0 0" class="vis_crimson"/>
+          <geom name="r3_knee_hub" type="cylinder" pos="-0.008 -0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r3_tibia_geom" type="capsule" fromto="-0.008 -0.030 0.036 -0.014 -0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="r3_tibia_plate" type="box" pos="-0.011 -0.039 -0.002" size="0.005 0.005 0.034" euler="0.22 0 0" class="vis_armor"/>
+          <geom name="r3_tibia_trim" type="box" pos="-0.011 -0.042 0.002" size="0.003 0.003 0.022" euler="0.22 0 0" class="vis_crimson"/>
+          <geom name="r3_foot" pos="-0.014 -0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_r4_coxa" pos="-0.050 -0.030 -0.002">
+        <joint name="r4_hip_yaw" type="hinge" axis="0 0 1" range="-0.55 0.55"/>
+        <geom name="r4_servo_box" type="box" pos="-0.004 -0.009 0" size="0.008 0.010 0.008" class="vis_servo"/>
+        <geom name="r4_coxa_geom" type="capsule" fromto="0 0 0 -0.008 -0.022 0" size="0.0048" class="leg_link"/>
+        <body name="leg_r4_femur" pos="-0.008 -0.022 0">
+          <joint name="r4_femur_pitch" type="hinge" axis="-1 0 0" range="-1.10 0.95"/>
+          <geom name="r4_hip_hub" type="cylinder" pos="0 0 0" size="0.007 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r4_femur_geom" type="capsule" fromto="0 0 0 -0.012 -0.030 0.036" size="0.0045" class="leg_link"/>
+          <geom name="r4_femur_armor" type="box" pos="-0.006 -0.015 0.020" size="0.006 0.018 0.004" euler="0.85 0 0" class="vis_crimson"/>
+          <geom name="r4_knee_hub" type="cylinder" pos="-0.012 -0.030 0.036" size="0.0075 0.007" euler="0 1.5708 0" class="vis_titanium"/>
+          <geom name="r4_tibia_geom" type="capsule" fromto="-0.012 -0.030 0.036 -0.020 -0.048 -0.046" size="0.004" class="leg_link"/>
+          <geom name="r4_tibia_plate" type="box" pos="-0.016 -0.039 -0.002" size="0.005 0.005 0.034" euler="0.22 0 0" class="vis_armor"/>
+          <geom name="r4_tibia_trim" type="box" pos="-0.016 -0.042 0.002" size="0.003 0.003 0.022" euler="0.22 0 0" class="vis_crimson"/>
+          <geom name="r4_foot" pos="-0.020 -0.048 -0.046" class="leg_foot"/>
+        </body>
+      </body>
+
+      <!-- 4-DOF Armored Tail Arm (extended 0.28m reach past pincers) + Telson Gripper -->
+      <body name="tail_base" pos="-0.098 0 0.014">
+        <joint name="tail_yaw" type="hinge" axis="0 0 1" range="-1.05 1.05"/>
+        <geom name="tail_turret" type="cylinder" size="0.014 0.009" class="tail_link" material="mat_servo"/>
+        <body name="tail_seg1" pos="0 0 0.010">
+          <joint name="tail_pitch_1" type="hinge" axis="0 1 0" range="-0.45 1.95"/>
+          <geom name="tail_seg1_hub" type="cylinder" size="0.011 0.012" euler="1.5708 0 0" class="vis_titanium"/>
+          <geom name="tail_seg1_geom" type="capsule" fromto="0 0 0 0 0 0.090" size="0.008" class="tail_link"/>
+          <geom name="tail_seg1_plate_a" type="box" pos="-0.008 0 0.022" size="0.005 0.011 0.017" class="vis_armor"/>
+          <geom name="tail_seg1_trim_a" type="box" pos="-0.011 0 0.022" size="0.0025 0.008 0.011" class="vis_crimson"/>
+          <geom name="tail_seg1_plate_b" type="box" pos="-0.008 0 0.062" size="0.005 0.011 0.017" class="vis_armor"/>
+          <geom name="tail_seg1_trim_b" type="box" pos="-0.011 0 0.062" size="0.0025 0.008 0.011" class="vis_crimson"/>
+          <body name="tail_seg2" pos="0 0 0.090">
+            <joint name="tail_pitch_2" type="hinge" axis="0 1 0" range="-0.30 2.05"/>
+            <geom name="tail_seg2_hub" type="cylinder" size="0.010 0.011" euler="1.5708 0 0" class="vis_titanium"/>
+            <geom name="tail_seg2_geom" type="capsule" fromto="0 0 0 0 0 0.090" size="0.007" class="tail_link"/>
+            <geom name="tail_seg2_plate_a" type="box" pos="-0.007 0 0.022" size="0.0045 0.010 0.017" class="vis_armor"/>
+            <geom name="tail_seg2_trim_a" type="box" pos="-0.010 0 0.022" size="0.002 0.007 0.011" class="vis_crimson"/>
+            <geom name="tail_seg2_plate_b" type="box" pos="-0.007 0 0.062" size="0.0045 0.010 0.017" class="vis_armor"/>
+            <geom name="tail_seg2_trim_b" type="box" pos="-0.010 0 0.062" size="0.002 0.007 0.011" class="vis_crimson"/>
+            <body name="tail_seg3" pos="0 0 0.090">
+              <joint name="tail_pitch_3" type="hinge" axis="0 1 0" range="-1.20 1.85"/>
+              <geom name="tail_seg3_hub" type="cylinder" size="0.009 0.010" euler="1.5708 0 0" class="vis_titanium"/>
+              <geom name="tail_seg3_geom" type="capsule" fromto="0 0 0 0 0 0.080" size="0.006" class="tail_link"/>
+              <geom name="tail_seg3_plate_a" type="box" pos="-0.006 0 0.020" size="0.004 0.009 0.015" class="vis_armor"/>
+              <geom name="tail_seg3_trim_a" type="box" pos="-0.009 0 0.020" size="0.002 0.006 0.010" class="vis_crimson"/>
+              <geom name="tail_seg3_plate_b" type="box" pos="-0.006 0 0.056" size="0.004 0.009 0.015" class="vis_armor"/>
+              <site name="tail_tip" pos="0 0 0.100" size="0.004" rgba="0 0.8 1 1"/>
+
+              <!-- Telson-style 2-finger mechanical gripper -->
+              <body name="gripper_palm" pos="0 0 0.080">
+                <geom name="gripper_telson_bulb" type="box" pos="0 0 -0.002" size="0.011 0.013 0.011" class="vis_armor"/>
+                <geom name="gripper_telson_accent" type="box" pos="-0.010 0 -0.002" size="0.003 0.009 0.007" class="vis_crimson"/>
+                <geom name="gripper_palm_geom" type="box" pos="0 0 0.006" size="0.007 0.017 0.004" class="body_chassis"/>
+                <body name="gripper_jaw_l" pos="0 0.012 0.008">
+                  <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.011"/>
+                  <geom name="jaw_l_geom" type="box" pos="0 0 0.011" size="0.005 0.0025 0.013" class="leg_link" material="mat_titanium"/>
+                </body>
+                <body name="gripper_jaw_r" pos="0 -0.012 0.008">
+                  <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.011"/>
+                  <geom name="jaw_r_geom" type="box" pos="0 0 0.011" size="0.005 0.0025 0.013" class="leg_link" material="mat_titanium"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <fixed name="gripper_tendon">
+      <joint joint="gripper_left" coef="1"/>
+      <joint joint="gripper_right" coef="1"/>
+    </fixed>
+  </tendon>
+
+  <equality>
+    <joint joint1="gripper_left" joint2="gripper_right" polycoef="0 1 0 0 0"/>
+  </equality>
+
+  <actuator>
+    <!-- 16 Leg Servos (8 legs x 2 DOF) -->
+    <position name="act_l1_hip" joint="l1_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_l1_femur" joint="l1_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+    <position name="act_l2_hip" joint="l2_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_l2_femur" joint="l2_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+    <position name="act_l3_hip" joint="l3_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_l3_femur" joint="l3_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+    <position name="act_l4_hip" joint="l4_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_l4_femur" joint="l4_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+
+    <position name="act_r1_hip" joint="r1_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_r1_femur" joint="r1_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+    <position name="act_r2_hip" joint="r2_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_r2_femur" joint="r2_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+    <position name="act_r3_hip" joint="r3_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_r3_femur" joint="r3_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+    <position name="act_r4_hip" joint="r4_hip_yaw" class="leg_servo" ctrlrange="-0.55 0.55"/>
+    <position name="act_r4_femur" joint="r4_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
+
+    <!-- 4 Tail Arm Servos + 1 Gripper -->
+    <position name="act_tail_yaw" joint="tail_yaw" class="tail_base_servo" ctrlrange="-1.05 1.05"/>
+    <position name="act_tail_pitch_1" joint="tail_pitch_1" class="tail_base_servo" ctrlrange="-0.45 1.95"/>
+    <position name="act_tail_pitch_2" joint="tail_pitch_2" class="tail_distal_servo" ctrlrange="-0.30 2.05"/>
+    <position name="act_tail_pitch_3" joint="tail_pitch_3" class="tail_distal_servo" ctrlrange="-1.20 1.85"/>
+    <position name="act_gripper" tendon="gripper_tendon" kp="20.0" dampratio="1" forcerange="-0.30 0.30" ctrlrange="0 0.022"/>
+  </actuator>
+
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu_site"/>
+    <gyro name="imu_gyro" site="imu_site"/>
+    <accelerometer name="imu_acc" site="imu_site"/>
+    <rangefinder name="cliff_left" site="cliff_left_site"/>
+    <rangefinder name="cliff_right" site="cliff_right_site"/>
+  </sensor>
+</mujoco>
