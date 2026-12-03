@@ -1,4 +1,4 @@
-"""Hold-to-move keyboard teleoperation for Adaptive Scorpion in MuJoCo viewer."""
+"""Hold-to-move keyboard teleoperation with 360-deg tail steering in MuJoCo."""
 
 import ctypes
 import sys
@@ -18,11 +18,12 @@ from scorpion_sim.env.tail_ik import (
 from scorpion_sim.view_model import DEFAULT_SCENE_PATH, apply_default_pose
 
 ACTION_KEYS: tuple[str, ...] = ("E", "G", "1", "2", "3", "4", "5", "6", "7", "8")
+TAIL_BASE_X = -0.098
 
 
 @dataclass
 class TeleopState:
-    """Teleoperation command state (hold-to-move drive + discrete action toggles)."""
+    """Teleoperation command state (hold-to-move drive + 360-deg tail steering)."""
 
     vx_cmd: float = 0.0
     wz_cmd: float = 0.0
@@ -30,6 +31,9 @@ class TeleopState:
     gripper_closed: bool = False
     locked_legs: set[int] = field(default_factory=set)
     tail_cmd: np.ndarray = field(default_factory=lambda: DEFAULT_STANDBY_POSE.copy())
+    tail_azimuth: float = 0.0
+    tail_radius: float = 0.256
+    tail_height: float = -0.036
     _prev_down: set[str] = field(default_factory=set)
 
 
@@ -45,11 +49,38 @@ def apply_drive_inputs(
     state.wz_cmd = (0.85 if left else 0.0) - (0.85 if right else 0.0)
 
 
+def apply_tail_inputs(
+    state: TeleopState,
+    dt: float,
+    radial_out: bool,
+    radial_in: bool,
+    yaw_left: bool,
+    yaw_right: bool,
+    up: bool,
+    down: bool,
+) -> None:
+    """Steer 360-deg cylindrical tail target (I/K radius, J/L yaw, U/O height)."""
+    if any((radial_out, radial_in, yaw_left, yaw_right, up, down)):
+        state.tail_reach = True
+
+    r_vel = (0.15 if radial_out else 0.0) - (0.15 if radial_in else 0.0)
+    yaw_vel = (1.8 if yaw_left else 0.0) - (1.8 if yaw_right else 0.0)
+    z_vel = (0.12 if up else 0.0) - (0.12 if down else 0.0)
+
+    state.tail_radius = float(np.clip(state.tail_radius + r_vel * dt, 0.10, 0.265))
+    state.tail_azimuth = float(np.clip(state.tail_azimuth + yaw_vel * dt, -3.14, 3.14))
+    state.tail_height = float(np.clip(state.tail_height + z_vel * dt, -0.038, 0.14))
+
+
 def handle_key_event(state: TeleopState, keycode: int) -> None:
     """Handle discrete key-press action toggles (E, G, 1..8)."""
     char = chr(keycode).upper() if 32 <= keycode <= 126 else ""
     if char == "E":
         state.tail_reach = not state.tail_reach
+        if state.tail_reach:
+            state.tail_azimuth = 0.0
+            state.tail_radius = 0.256
+            state.tail_height = -0.036
         print(f"[Teleop] Tail Reach: {'ON' if state.tail_reach else 'STANDBY'}")
     elif char == "G":
         state.gripper_closed = not state.gripper_closed
@@ -64,8 +95,8 @@ def handle_key_event(state: TeleopState, keycode: int) -> None:
         print(f"[Teleop] Locked legs: {locked_names}")
 
 
-def poll_windows_keys(state: TeleopState) -> None:
-    """Poll W/S/A/D hold state and E/G/1..8 rising edges on Windows."""
+def poll_windows_keys(state: TeleopState, dt: float) -> None:
+    """Poll W/S/A/D drive, I/J/K/L/U/O tail steering, and E/G/1..8 toggles on Windows."""
     if sys.platform != "win32":
         return
     user32 = ctypes.windll.user32
@@ -75,6 +106,16 @@ def poll_windows_keys(state: TeleopState) -> None:
         backward=bool(user32.GetAsyncKeyState(ord("S")) & 0x8000),
         left=bool(user32.GetAsyncKeyState(ord("A")) & 0x8000),
         right=bool(user32.GetAsyncKeyState(ord("D")) & 0x8000),
+    )
+    apply_tail_inputs(
+        state,
+        dt=dt,
+        radial_out=bool(user32.GetAsyncKeyState(ord("I")) & 0x8000),
+        radial_in=bool(user32.GetAsyncKeyState(ord("K")) & 0x8000),
+        yaw_left=bool(user32.GetAsyncKeyState(ord("J")) & 0x8000),
+        yaw_right=bool(user32.GetAsyncKeyState(ord("L")) & 0x8000),
+        up=bool(user32.GetAsyncKeyState(ord("U")) & 0x8000),
+        down=bool(user32.GetAsyncKeyState(ord("O")) & 0x8000),
     )
     for key in ACTION_KEYS:
         is_down = bool(user32.GetAsyncKeyState(ord(key)) & 0x8000)
@@ -109,7 +150,15 @@ def apply_teleop_step(
     if state.tail_reach:
         torso_pos = data.xpos[torso_id]
         rot = data.xmat[torso_id].reshape(3, 3)
-        target_world = torso_pos + rot @ np.array([0.158, 0.0, -0.036], dtype=np.float64)
+        local_target = np.array(
+            [
+                TAIL_BASE_X + state.tail_radius * np.cos(state.tail_azimuth),
+                state.tail_radius * np.sin(state.tail_azimuth),
+                state.tail_height,
+            ],
+            dtype=np.float64,
+        )
+        target_world = torso_pos + rot @ local_target
         desired_tail, _ = ik.solve(data, target_world)
     elif state.gripper_closed:
         desired_tail = DEFAULT_CARRY_POSE
@@ -123,7 +172,7 @@ def apply_teleop_step(
 
 
 def main() -> None:
-    """Launch MuJoCo viewer with hold-to-move keyboard teleoperation."""
+    """Launch MuJoCo viewer with hold-to-move drive and 360-deg tail control."""
     model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
     data = mujoco.MjData(model)
     apply_default_pose(model, data)
@@ -135,10 +184,13 @@ def main() -> None:
     torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
 
     print(
-        "Keyboard Teleop Controls (Hold-to-Move):\n"
+        "Keyboard Teleop Controls (Hold-to-Move + 360-deg Tail):\n"
         "  Hold W / S : Forward / Backward (release to stop)\n"
         "  Hold A / D : Turn Left / Turn Right (release to stop)\n"
-        "  Press E    : Toggle Tail Reach / Standby\n"
+        "  Hold J / L : Rotate Tail 360-deg Left / Right\n"
+        "  Hold I / K : Extend / Retract Tail Radius\n"
+        "  Hold U / O : Raise / Lower Tail Height\n"
+        "  Press E    : Quick Front Reach / Stow Tail\n"
         "  Press G    : Toggle Gripper Close / Open\n"
         "  Press 1..8 : Toggle Leg Lock (" + ", ".join(LEG_NAMES) + ")\n"
         "  Tab / Shift+Tab : Toggle Left / Right UI panels"
@@ -152,7 +204,7 @@ def main() -> None:
     ) as viewer:
         while viewer.is_running():
             step_start = time.perf_counter()
-            poll_windows_keys(state)
+            poll_windows_keys(state, model.opt.timestep)
             apply_teleop_step(model, data, gait, ik, state, torso_id)
             mujoco.mj_step(model, data)
             viewer.sync()

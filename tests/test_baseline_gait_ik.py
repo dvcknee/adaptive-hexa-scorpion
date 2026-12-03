@@ -42,12 +42,15 @@ def test_tail_ik_converges_and_respects_limits() -> None:
     mujoco.mj_forward(model, data)
 
     ik = TailIKSolver(model)
-    target = np.array([0.155, 0.0, 0.024], dtype=np.float64)
-    angles, err = ik.solve(data, target)
-
-    assert err < 0.005
-    for k in range(4):
-        assert ik.limits[k, 0] - 1e-6 <= angles[k] <= ik.limits[k, 1] + 1e-6
+    for target in (
+        np.array([0.155, 0.0, 0.024], dtype=np.float64),
+        np.array([-0.098, 0.22, 0.030], dtype=np.float64),
+        np.array([-0.30, 0.06, 0.030], dtype=np.float64),
+    ):
+        angles, err = ik.solve(data, target)
+        assert err < 0.005
+        for k in range(4):
+            assert ik.limits[k, 0] - 1e-6 <= angles[k] <= ik.limits[k, 1] + 1e-6
 
 
 def test_tail_ik_grasps_and_lifts_50g_cube() -> None:

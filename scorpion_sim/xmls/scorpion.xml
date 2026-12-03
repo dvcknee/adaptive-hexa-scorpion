@@ -260,9 +260,9 @@
         </body>
       </body>
 
-      <!-- 4-DOF Armored Tail Arm (extended 0.28m reach past pincers) + Telson Gripper -->
+      <!-- 4-DOF Armored Tail Arm (360-deg yaw, 0.28m reach) + Telson Gripper -->
       <body name="tail_base" pos="-0.098 0 0.014">
-        <joint name="tail_yaw" type="hinge" axis="0 0 1" range="-1.05 1.05"/>
+        <joint name="tail_yaw" type="hinge" axis="0 0 1" range="-3.1416 3.1416"/>
         <geom name="tail_turret" type="cylinder" size="0.014 0.009" class="tail_link" material="mat_servo"/>
         <body name="tail_seg1" pos="0 0 0.010">
           <joint name="tail_pitch_1" type="hinge" axis="0 1 0" range="-0.45 1.95"/>
@@ -344,7 +344,7 @@
     <position name="act_r4_femur" joint="r4_femur_pitch" class="leg_servo" ctrlrange="-1.10 0.95"/>
 
     <!-- 4 Tail Arm Servos + 1 Gripper -->
-    <position name="act_tail_yaw" joint="tail_yaw" class="tail_base_servo" ctrlrange="-1.05 1.05"/>
+    <position name="act_tail_yaw" joint="tail_yaw" class="tail_base_servo" ctrlrange="-3.1416 3.1416"/>
     <position name="act_tail_pitch_1" joint="tail_pitch_1" class="tail_base_servo" ctrlrange="-0.45 1.95"/>
     <position name="act_tail_pitch_2" joint="tail_pitch_2" class="tail_distal_servo" ctrlrange="-0.30 2.05"/>
     <position name="act_tail_pitch_3" joint="tail_pitch_3" class="tail_distal_servo" ctrlrange="-1.20 1.85"/>

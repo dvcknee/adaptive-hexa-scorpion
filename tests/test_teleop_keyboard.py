@@ -8,6 +8,7 @@ from scorpion_sim.env.tail_ik import TailIKSolver
 from scorpion_sim.teleop_keyboard import (
     TeleopState,
     apply_drive_inputs,
+    apply_tail_inputs,
     apply_teleop_step,
     handle_key_event,
 )
@@ -63,3 +64,22 @@ def test_apply_teleop_step_respects_idle_leg_lock_and_tail_reach() -> None:
     assert np.isclose(data.ctrl[2], 0.0)
     assert np.isclose(data.ctrl[3], 0.45)
     assert np.isclose(data.ctrl[ik.gripper_act_id], 0.030)
+
+
+def test_apply_tail_inputs_360_steering() -> None:
+    """Verify I/K/J/L/U/O steer radius, azimuth across +-pi, and height."""
+    state = TeleopState()
+    apply_tail_inputs(
+        state,
+        dt=1.0,
+        radial_out=False,
+        radial_in=True,
+        yaw_left=True,
+        yaw_right=False,
+        up=True,
+        down=False,
+    )
+    assert state.tail_reach is True
+    assert state.tail_azimuth > 1.5
+    assert state.tail_radius < 0.256
+    assert state.tail_height > -0.036
