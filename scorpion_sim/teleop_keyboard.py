@@ -1,5 +1,7 @@
-"""Keyboard teleoperation for the Adaptive Scorpion in MuJoCo viewer."""
+"""Hold-to-move keyboard teleoperation for Adaptive Scorpion in MuJoCo viewer."""
 
+import ctypes
+import sys
 import time
 from dataclasses import dataclass, field
 
@@ -14,7 +16,7 @@ from scorpion_sim.view_model import DEFAULT_SCENE_PATH, apply_default_pose
 
 @dataclass
 class TeleopState:
-    """Latched teleoperation commands (ready for keyboard or future gamepad bridge)."""
+    """Teleoperation command state (hold-to-move drive + discrete action toggles)."""
 
     vx_cmd: float = 0.0
     wz_cmd: float = 0.0
@@ -23,23 +25,36 @@ class TeleopState:
     locked_legs: set[int] = field(default_factory=set)
 
 
+def apply_drive_inputs(
+    state: TeleopState,
+    forward: bool,
+    backward: bool,
+    left: bool,
+    right: bool,
+) -> None:
+    """Compute instantaneous drive velocities from held directional keys."""
+    state.vx_cmd = (1.0 if forward else 0.0) - (1.0 if backward else 0.0)
+    state.wz_cmd = (0.85 if left else 0.0) - (0.85 if right else 0.0)
+
+
+def poll_windows_drive_keys(state: TeleopState) -> None:
+    """Poll W/S/A/D physical key state on Windows for instant hold-to-move."""
+    if sys.platform != "win32":
+        return
+    user32 = ctypes.windll.user32
+    apply_drive_inputs(
+        state,
+        forward=bool(user32.GetAsyncKeyState(ord("W")) & 0x8000),
+        backward=bool(user32.GetAsyncKeyState(ord("S")) & 0x8000),
+        left=bool(user32.GetAsyncKeyState(ord("A")) & 0x8000),
+        right=bool(user32.GetAsyncKeyState(ord("D")) & 0x8000),
+    )
+
+
 def handle_key_event(state: TeleopState, keycode: int) -> None:
-    """Update latched TeleopState from a MuJoCo/GLFW keycode."""
+    """Handle discrete key-press action toggles (E, G, 1..8)."""
     char = chr(keycode).upper() if 32 <= keycode <= 126 else ""
-    if char == "W":
-        state.vx_cmd = 1.0
-        state.wz_cmd = 0.0
-    elif char == "S":
-        state.vx_cmd = -1.0
-        state.wz_cmd = 0.0
-    elif char == "A":
-        state.wz_cmd = 0.85
-    elif char == "D":
-        state.wz_cmd = -0.85
-    elif char == "X":
-        state.vx_cmd = 0.0
-        state.wz_cmd = 0.0
-    elif char == "E":
+    if char == "E":
         state.tail_reach = not state.tail_reach
     elif char == "G":
         state.gripper_closed = not state.gripper_closed
@@ -59,8 +74,12 @@ def apply_teleop_step(
     state: TeleopState,
     torso_id: int,
 ) -> None:
-    """Execute one teleop control step with optional single-leg fault injection."""
-    leg_targets = gait.step(model.opt.timestep, vx_cmd=state.vx_cmd, wz_cmd=state.wz_cmd)
+    """Execute one teleop control step; returns legs to neutral when idle."""
+    if abs(state.vx_cmd) > 1e-3 or abs(state.wz_cmd) > 1e-3:
+        leg_targets = gait.step(model.opt.timestep, vx_cmd=state.vx_cmd, wz_cmd=state.wz_cmd)
+    else:
+        leg_targets = np.zeros(16, dtype=np.float64)
+
     for leg_idx in state.locked_legs:
         leg_targets[2 * leg_idx] = 0.0
         leg_targets[2 * leg_idx + 1] = 0.45
@@ -78,7 +97,7 @@ def apply_teleop_step(
 
 
 def main() -> None:
-    """Launch MuJoCo viewer with keyboard teleoperation."""
+    """Launch MuJoCo viewer with hold-to-move keyboard teleoperation."""
     model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
     data = mujoco.MjData(model)
     apply_default_pose(model, data)
@@ -90,21 +109,28 @@ def main() -> None:
     torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
 
     print(
-        "Keyboard Teleop Controls:\n"
-        "  W / S : Forward / Backward\n"
-        "  A / D : Turn Left / Turn Right\n"
-        "  X     : Stop\n"
-        "  E     : Toggle Tail Reach / Standby\n"
-        "  G     : Toggle Gripper Close / Open\n"
-        "  1..8  : Toggle Leg Lock (" + ", ".join(LEG_NAMES) + ")"
+        "Keyboard Teleop Controls (Hold-to-Move):\n"
+        "  Hold W / S : Forward / Backward (release to stop)\n"
+        "  Hold A / D : Turn Left / Turn Right (release to stop)\n"
+        "  Press E    : Toggle Tail Reach / Standby\n"
+        "  Press G    : Toggle Gripper Close / Open\n"
+        "  Press 1..8 : Toggle Leg Lock (" + ", ".join(LEG_NAMES) + ")\n"
+        "  Tab / Shift+Tab : Toggle Left / Right UI panels"
     )
 
     def on_key(keycode: int) -> None:
         handle_key_event(state, keycode)
 
-    with mujoco.viewer.launch_passive(model, data, key_callback=on_key) as viewer:
+    with mujoco.viewer.launch_passive(
+        model,
+        data,
+        key_callback=on_key,
+        show_left_ui=False,
+        show_right_ui=False,
+    ) as viewer:
         while viewer.is_running():
             step_start = time.perf_counter()
+            poll_windows_drive_keys(state)
             apply_teleop_step(model, data, gait, ik, state, torso_id)
             mujoco.mj_step(model, data)
             viewer.sync()
