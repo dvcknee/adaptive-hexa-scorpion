@@ -61,7 +61,7 @@ def apply_tail_aim_inputs(
     z_vel = (0.12 if up else 0.0) - (0.12 if down else 0.0)
 
     state.tail_azimuth = float(np.clip(state.tail_azimuth + yaw_vel * dt, -3.14, 3.14))
-    state.tail_height = float(np.clip(state.tail_height + z_vel * dt, -0.038, 0.13))
+    state.tail_height = float(np.clip(state.tail_height + z_vel * dt, -0.038, 0.20))
 
 
 def handle_key_event(state: TeleopState, keycode: int) -> None:
@@ -139,7 +139,8 @@ def apply_teleop_step(
     if state.tail_reach:
         torso_pos = data.xpos[torso_id]
         rot = data.xmat[torso_id].reshape(3, 3)
-        reach_radius = 0.256
+        # Pull radius inward as height rises so the tail can lift high within its sphere
+        reach_radius = 0.256 - 0.45 * max(0.0, state.tail_height)
         local_target = np.array(
             [
                 TAIL_BASE_X + reach_radius * np.cos(state.tail_azimuth),
@@ -149,16 +150,17 @@ def apply_teleop_step(
             dtype=np.float64,
         )
         target_world = torso_pos + rot @ local_target
-        desired_tail, _ = ik.solve(data, target_world)
+        pitch_target = 2.35 if state.tail_height < 0.04 else None
+        desired_tail, _ = ik.solve(data, target_world, target_pitch=pitch_target)
     else:
-        # Compact high carry/aim pose showing live azimuth and height intent
-        height_offset = np.clip(state.tail_height, -0.04, 0.12)
+        # High compact carry/aim pose showing live azimuth and height intent
+        height_offset = np.clip(state.tail_height, -0.04, 0.20)
         desired_tail = np.array(
             [
                 state.tail_azimuth,
-                0.70 - 1.2 * height_offset,
-                0.85,
-                0.85,
+                0.55 - 1.5 * height_offset,
+                0.75,
+                0.80,
             ],
             dtype=np.float64,
         )
