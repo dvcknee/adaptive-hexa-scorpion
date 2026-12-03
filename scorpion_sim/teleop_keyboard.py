@@ -25,6 +25,7 @@ class TeleopState:
     tail_reach: bool = False
     gripper_closed: bool = False
     locked_legs: set[int] = field(default_factory=set)
+    tail_cmd: np.ndarray = field(default_factory=lambda: DEFAULT_STANDBY_POSE.copy())
     _prev_down: set[str] = field(default_factory=set)
 
 
@@ -100,15 +101,19 @@ def apply_teleop_step(
         leg_targets[2 * leg_idx + 1] = 0.45
     gait.apply(data, leg_targets)
 
-    gripper_cmd = 0.028 if state.gripper_closed else 0.0
+    gripper_cmd = 0.030 if state.gripper_closed else 0.0
     if state.tail_reach:
         torso_pos = data.xpos[torso_id]
         rot = data.xmat[torso_id].reshape(3, 3)
         target_world = torso_pos + rot @ np.array([0.158, 0.0, -0.036], dtype=np.float64)
-        angles, _ = ik.solve(data, target_world)
-        ik.apply(data, angles, gripper_close=gripper_cmd)
+        desired_tail, _ = ik.solve(data, target_world)
     else:
-        ik.apply(data, DEFAULT_STANDBY_POSE, gripper_close=gripper_cmd)
+        desired_tail = DEFAULT_STANDBY_POSE
+
+    max_step = 2.0 * model.opt.timestep
+    delta = np.clip(desired_tail - state.tail_cmd, -max_step, max_step)
+    state.tail_cmd = state.tail_cmd + delta
+    ik.apply(data, state.tail_cmd, gripper_close=gripper_cmd)
 
 
 def main() -> None:

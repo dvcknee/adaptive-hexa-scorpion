@@ -93,4 +93,4 @@ class TailIKSolver:
         """Write 4 tail joint targets and gripper opening/closing command into data.ctrl."""
         for act_id, angle in zip(self.act_ids, tail_angles, strict=True):
             data.ctrl[act_id] = float(angle)
-        data.ctrl[self.gripper_act_id] = float(np.clip(gripper_close, 0.0, 0.028))
+        data.ctrl[self.gripper_act_id] = float(np.clip(gripper_close, 0.0, 0.032))

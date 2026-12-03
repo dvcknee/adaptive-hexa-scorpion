@@ -62,4 +62,4 @@ def test_apply_teleop_step_respects_idle_leg_lock_and_tail_reach() -> None:
     assert np.isclose(data.ctrl[0], 0.0)
     assert np.isclose(data.ctrl[2], 0.0)
     assert np.isclose(data.ctrl[3], 0.45)
-    assert np.isclose(data.ctrl[ik.gripper_act_id], 0.028)
+    assert np.isclose(data.ctrl[ik.gripper_act_id], 0.030)

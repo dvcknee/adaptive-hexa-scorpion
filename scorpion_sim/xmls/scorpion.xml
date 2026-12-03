@@ -293,14 +293,16 @@
               <body name="gripper_palm" pos="0 0 0.080">
                 <geom name="gripper_telson_bulb" type="box" pos="0 0 -0.002" size="0.011 0.015 0.011" class="vis_armor"/>
                 <geom name="gripper_telson_accent" type="box" pos="-0.010 0 -0.002" size="0.003 0.009 0.007" class="vis_crimson"/>
-                <geom name="gripper_palm_geom" type="box" pos="0 0 0.006" size="0.007 0.023 0.004" class="body_chassis"/>
-                <body name="gripper_jaw_l" pos="0 0.020 0.008">
-                  <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.014"/>
+                <geom name="gripper_palm_geom" type="box" pos="0 0 0.006" size="0.007 0.025 0.004" class="body_chassis"/>
+                <body name="gripper_jaw_l" pos="0 0.022 0.008">
+                  <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.016"/>
                   <geom name="jaw_l_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="1.8 0.02 0.001"/>
+                  <geom name="jaw_l_lip" type="box" pos="0 -0.002 0.031" size="0.009 0.002 0.002" class="leg_link" material="mat_crimson" condim="4" friction="1.8 0.02 0.001"/>
                 </body>
-                <body name="gripper_jaw_r" pos="0 -0.020 0.008">
-                  <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.014"/>
+                <body name="gripper_jaw_r" pos="0 -0.022 0.008">
+                  <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.016"/>
                   <geom name="jaw_r_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="1.8 0.02 0.001"/>
+                  <geom name="jaw_r_lip" type="box" pos="0 0.002 0.031" size="0.009 0.002 0.002" class="leg_link" material="mat_crimson" condim="4" friction="1.8 0.02 0.001"/>
                 </body>
               </body>
             </body>
@@ -346,7 +348,7 @@
     <position name="act_tail_pitch_1" joint="tail_pitch_1" class="tail_base_servo" ctrlrange="-0.45 1.95"/>
     <position name="act_tail_pitch_2" joint="tail_pitch_2" class="tail_distal_servo" ctrlrange="-0.30 2.05"/>
     <position name="act_tail_pitch_3" joint="tail_pitch_3" class="tail_distal_servo" ctrlrange="-1.20 1.85"/>
-    <position name="act_gripper" tendon="gripper_tendon" kp="60.0" dampratio="1" forcerange="-2.0 2.0" ctrlrange="0 0.028"/>
+    <position name="act_gripper" tendon="gripper_tendon" kp="120.0" dampratio="1" forcerange="-4.5 4.5" ctrlrange="0 0.032"/>
   </actuator>
 
   <sensor>
