@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# RL logs and heavy binaries
+runs/
+logs/
+checkpoints/
+wandb/
+tensorboard/
+*.pt
+*.pth
+*.zip
+*.onnx
+
+# OS and CAD temporary files
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
