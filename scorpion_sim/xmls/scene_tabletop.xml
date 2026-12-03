@@ -2,26 +2,27 @@
   <include file="scorpion.xml"/>
 
   <visual>
-    <headlight diffuse="0.7 0.7 0.7" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
-    <rgba haze="0.15 0.25 0.35 1"/>
-    <global azimuth="135" elevation="-25"/>
+    <headlight diffuse="0.75 0.75 0.78" ambient="0.32 0.33 0.36" specular="0.35 0.35 0.38"/>
+    <rgba haze="0.06 0.07 0.09 1"/>
+    <global azimuth="135" elevation="-24"/>
   </visual>
 
   <asset>
-    <texture type="2d" name="grid_tex" builtin="checker" rgb1="0.88 0.89 0.91" rgb2="0.78 0.80 0.83" width="256" height="256"/>
-    <material name="table_mat" texture="grid_tex" texrepeat="6 6" reflectance="0.05"/>
+    <texture type="2d" name="grid_tex" builtin="checker" rgb1="0.14 0.15 0.17" rgb2="0.18 0.19 0.22" width="256" height="256"/>
+    <material name="table_mat" texture="grid_tex" texrepeat="6 6" reflectance="0.10"/>
   </asset>
 
   <worldbody>
-    <light pos="0.3 0.2 1.2" dir="-0.2 -0.1 -1" directional="true"/>
+    <light pos="0.35 0.25 1.1" dir="-0.25 -0.15 -1" diffuse="0.85 0.85 0.9" specular="0.4 0.4 0.4" directional="true"/>
+    <light pos="-0.4 -0.3 0.8" dir="0.3 0.2 -1" diffuse="0.35 0.38 0.45" directional="true"/>
 
-    <!-- Desktop tabletop (1.2m x 1.2m) with real drop-off edges -->
+    <!-- Dark industrial tabletop (1.2m x 1.2m) with real drop-off edges -->
     <geom name="tabletop" type="box" pos="0 0 -0.02" size="0.60 0.60 0.02" material="table_mat" condim="3" friction="0.9 0.005 0.0001"/>
 
     <!-- 50g target object in front of the scorpion -->
-    <body name="target_cube" pos="0.16 0.0 0.016">
+    <body name="target_cube" pos="0.18 0.0 0.016">
       <freejoint name="target_free"/>
-      <geom name="target_geom" type="box" size="0.015 0.015 0.015" mass="0.05" rgba="0.15 0.72 0.42 1" friction="1.0 0.005 0.0001"/>
+      <geom name="target_geom" type="box" size="0.015 0.015 0.015" mass="0.05" rgba="0.85 0.62 0.15 1" friction="1.0 0.005 0.0001"/>
     </body>
   </worldbody>
 </mujoco>
