@@ -89,3 +89,33 @@ def test_apply_teleop_step_aims_and_extends_along_azimuth() -> None:
     assert np.isclose(data.ctrl[3], 0.45)
     assert np.isclose(data.ctrl[ik.gripper_act_id], GRIPPER_CLOSE_CMD)
     assert state.tail_cmd[0] > 0.0
+
+
+def test_teleop_grab_and_e_retract_lifts_50g_cube() -> None:
+    """Verify E -> G -> E retract lifts the 50g cube smoothly without dropping."""
+    model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
+    data = mujoco.MjData(model)
+    apply_default_pose(model, data)
+    mujoco.mj_forward(model, data)
+
+    gait = TetrapodGait(model)
+    ik = TailIKSolver(model)
+    state = TeleopState(tail_reach=True)
+    torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
+    cube_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "target_cube")
+
+    for _ in range(750):
+        apply_teleop_step(model, data, gait, ik, state, torso_id)
+        mujoco.mj_step(model, data)
+
+    state.gripper_closed = True
+    for _ in range(400):
+        apply_teleop_step(model, data, gait, ik, state, torso_id)
+        mujoco.mj_step(model, data)
+
+    state.tail_reach = False
+    for _ in range(1200):
+        apply_teleop_step(model, data, gait, ik, state, torso_id)
+        mujoco.mj_step(model, data)
+
+    assert float(data.xpos[cube_id, 2]) > 0.080

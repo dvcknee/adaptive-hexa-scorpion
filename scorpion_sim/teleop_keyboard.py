@@ -192,6 +192,22 @@ def apply_teleop_step(
         target_world = torso_pos + rot @ local_target
         pitch_target = compute_auto_pitch(effective_radius, cmd_height)
         desired_tail, _ = ik.solve(data, target_world, target_pitch=pitch_target)
+    elif state.gripper_closed:
+        # Smooth vertical ramp lift (same 0.055 m/s profile as UP arrow)
+        state.tail_height = float(min(0.11, state.tail_height + 0.055 * model.opt.timestep))
+        torso_pos = data.xpos[torso_id]
+        rot = data.xmat[torso_id].reshape(3, 3)
+        effective_radius = max(0.16, state.tail_radius - 0.45 * max(0.0, state.tail_height))
+        carry_target = torso_pos + rot @ np.array(
+            [
+                TAIL_BASE_X + effective_radius * np.cos(state.tail_azimuth),
+                effective_radius * np.sin(state.tail_azimuth),
+                state.tail_height,
+            ],
+            dtype=np.float64,
+        )
+        pitch_target = compute_auto_pitch(effective_radius, state.tail_height)
+        desired_tail, _ = ik.solve(data, carry_target, target_pitch=pitch_target)
     else:
         # Upright high stow/aim arch so 360-deg tail_yaw clears all 8 high-knee legs
         h_norm = float(np.clip((state.tail_height + 0.04) / 0.24, 0.0, 1.0))
@@ -205,7 +221,7 @@ def apply_teleop_step(
             dtype=np.float64,
         )
 
-    max_step = 2.2 * model.opt.timestep
+    max_step = (1.1 if state.gripper_closed else 2.2) * model.opt.timestep
     delta = np.clip(desired_tail - state.tail_cmd, -max_step, max_step)
     state.tail_cmd = state.tail_cmd + delta
     ik.apply(data, state.tail_cmd, gripper_close=gripper_cmd)
