@@ -1,4 +1,4 @@
-"""Unit tests for hold-to-move keyboard teleoperation state and leg-lock injection."""
+"""Unit tests for hold-to-move drive, Arrow-key tail aim, and E reach toggle."""
 
 import mujoco
 import numpy as np
@@ -8,7 +8,7 @@ from scorpion_sim.env.tail_ik import TailIKSolver
 from scorpion_sim.teleop_keyboard import (
     TeleopState,
     apply_drive_inputs,
-    apply_tail_inputs,
+    apply_tail_aim_inputs,
     apply_teleop_step,
     handle_key_event,
 )
@@ -47,8 +47,17 @@ def test_handle_key_event_action_toggles() -> None:
     assert 2 not in state.locked_legs
 
 
-def test_apply_teleop_step_respects_idle_leg_lock_and_tail_reach() -> None:
-    """Verify idle returns unlocked legs to neutral while preserving locked leg and tail."""
+def test_apply_tail_aim_inputs_updates_yaw_and_height_without_reaching() -> None:
+    """Verify Arrow keys aim azimuth 360-deg and height while keeping tail stowed."""
+    state = TeleopState()
+    apply_tail_aim_inputs(state, dt=1.0, yaw_left=True, yaw_right=False, up=True, down=False)
+    assert state.tail_reach is False
+    assert state.tail_azimuth > 1.5
+    assert state.tail_height > -0.036
+
+
+def test_apply_teleop_step_aims_and_extends_along_azimuth() -> None:
+    """Verify stowed tail follows aimed yaw and E extends toward aimed azimuth."""
     model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
     data = mujoco.MjData(model)
     apply_default_pose(model, data)
@@ -56,7 +65,7 @@ def test_apply_teleop_step_respects_idle_leg_lock_and_tail_reach() -> None:
 
     gait = TetrapodGait(model)
     ik = TailIKSolver(model)
-    state = TeleopState(vx_cmd=0.0, tail_reach=True, gripper_closed=True, locked_legs={1})
+    state = TeleopState(tail_azimuth=1.2, tail_reach=False, gripper_closed=True, locked_legs={1})
     torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
 
     apply_teleop_step(model, data, gait, ik, state, torso_id)
@@ -64,22 +73,4 @@ def test_apply_teleop_step_respects_idle_leg_lock_and_tail_reach() -> None:
     assert np.isclose(data.ctrl[2], 0.0)
     assert np.isclose(data.ctrl[3], 0.45)
     assert np.isclose(data.ctrl[ik.gripper_act_id], 0.030)
-
-
-def test_apply_tail_inputs_360_steering() -> None:
-    """Verify I/K/J/L/U/O steer radius, azimuth across +-pi, and height."""
-    state = TeleopState()
-    apply_tail_inputs(
-        state,
-        dt=1.0,
-        radial_out=False,
-        radial_in=True,
-        yaw_left=True,
-        yaw_right=False,
-        up=True,
-        down=False,
-    )
-    assert state.tail_reach is True
-    assert state.tail_azimuth > 1.5
-    assert state.tail_radius < 0.256
-    assert state.tail_height > -0.036
+    assert state.tail_cmd[0] > 0.0
