@@ -17,6 +17,36 @@ TAIL_ACTUATOR_NAMES: tuple[str, ...] = (
 )
 DEFAULT_STANDBY_POSE = np.array([0.0, 0.55, 1.35, 1.15], dtype=np.float64)
 DEFAULT_CARRY_POSE = np.array([0.0, 0.70, 0.85, 0.85], dtype=np.float64)
+GRIPPER_OPEN_CMD = -1.05
+GRIPPER_CLOSE_CMD = 1.65
+
+
+class ElectromagnetController:
+    """Simulates a palm-mounted mini electromagnet acting on ferrous bodies."""
+
+    def __init__(self, model: mujoco.MjModel, body_names: tuple[str, ...] = ("metal_plate",)) -> None:
+        self.site_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "magnet_site")
+        self.target_body_ids = [
+            bid
+            for name in body_names
+            if (bid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name)) >= 0
+        ]
+
+    def apply(self, data: mujoco.MjData, enabled: bool) -> None:
+        """Apply attractive magnetic force when enabled and within 4 cm of magnet_site."""
+        for bid in self.target_body_ids:
+            data.xfrc_applied[bid, :] = 0.0
+        if not enabled or self.site_id < 0:
+            return
+
+        pad_pos = data.site_xpos[self.site_id]
+        for bid in self.target_body_ids:
+            delta = pad_pos - data.xpos[bid]
+            dist = float(np.linalg.norm(delta))
+            if 1e-4 < dist < 0.045:
+                direction = delta / dist
+                pull = min(2.2, 0.08 / (dist * dist + 0.015))
+                data.xfrc_applied[bid, :3] = pull * direction
 
 
 class TailIKSolver:
@@ -89,9 +119,9 @@ class TailIKSolver:
         self,
         data: mujoco.MjData,
         tail_angles: np.ndarray,
-        gripper_close: float = 0.0,
+        gripper_close: float = GRIPPER_OPEN_CMD,
     ) -> None:
-        """Write 4 tail joint targets and gripper opening/closing command into data.ctrl."""
+        """Write 4 tail joint targets and 3-finger tendon command into data.ctrl."""
         for act_id, angle in zip(self.act_ids, tail_angles, strict=True):
             data.ctrl[act_id] = float(angle)
-        data.ctrl[self.gripper_act_id] = float(np.clip(gripper_close, 0.0, 0.032))
+        data.ctrl[self.gripper_act_id] = float(np.clip(gripper_close, -1.50, 1.80))

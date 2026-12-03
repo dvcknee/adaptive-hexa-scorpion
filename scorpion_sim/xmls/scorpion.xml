@@ -287,22 +287,44 @@
               <geom name="tail_seg3_plate_a" type="box" pos="-0.006 0 0.020" size="0.004 0.009 0.015" class="vis_armor"/>
               <geom name="tail_seg3_trim_a" type="box" pos="-0.009 0 0.020" size="0.002 0.006 0.010" class="vis_crimson"/>
               <geom name="tail_seg3_plate_b" type="box" pos="-0.006 0 0.056" size="0.004 0.009 0.015" class="vis_armor"/>
-              <site name="tail_tip" pos="0 0 0.108" size="0.004" rgba="0 0.8 1 1"/>
+              <site name="tail_tip" pos="0 0 0.115" size="0.004" rgba="0 0.8 1 1"/>
 
-              <!-- Telson-style 2-finger mechanical gripper -->
+              <!-- 3-Finger Compliant Fin-Ray Gripper + Center Electromagnet -->
               <body name="gripper_palm" pos="0 0 0.080">
-                <geom name="gripper_telson_bulb" type="box" pos="0 0 -0.002" size="0.011 0.015 0.011" class="vis_armor"/>
-                <geom name="gripper_telson_accent" type="box" pos="-0.010 0 -0.002" size="0.003 0.009 0.007" class="vis_crimson"/>
-                <geom name="gripper_palm_geom" type="box" pos="0 0 0.006" size="0.007 0.025 0.004" class="body_chassis"/>
-                <body name="gripper_jaw_l" pos="0 0.022 0.008">
-                  <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.016"/>
-                  <geom name="jaw_l_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
-                  <geom name="jaw_l_lip" type="box" pos="0 -0.0025 0.031" size="0.009 0.0025 0.002" class="leg_link" material="mat_crimson" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                <geom name="gripper_telson_bulb" type="box" pos="0 0 -0.002" size="0.013 0.015 0.011" class="vis_armor"/>
+                <geom name="gripper_telson_accent" type="box" pos="-0.012 0 -0.002" size="0.003 0.009 0.007" class="vis_crimson"/>
+                <geom name="gripper_palm_geom" type="cylinder" pos="0 0 0.006" size="0.025 0.004" class="body_chassis"/>
+                <geom name="magnet_pad" type="cylinder" pos="0 0 0.010" size="0.011 0.003" class="leg_link" material="mat_titanium"/>
+                <site name="magnet_site" pos="0 0 0.014" size="0.004" rgba="0.2 0.8 1 1"/>
+
+                <!-- Finger 1 (180 deg - front-upper clearance) -->
+                <body name="fin_f1_mount" pos="-0.022 0 0.010" euler="0 0 3.1416">
+                  <joint name="fin_f1_base" type="hinge" axis="0 -1 0" range="-0.55 0.70" stiffness="0.0" damping="0.05"/>
+                  <geom name="fin_f1_prox" type="box" pos="0 0 0.009" size="0.003 0.005 0.010" class="leg_link" material="mat_servo" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  <body name="fin_f1_distal" pos="0 0 0.018">
+                    <joint name="fin_f1_flex" type="hinge" axis="0 -1 0" range="-0.05 0.75" stiffness="0.45" damping="0.03"/>
+                    <geom name="fin_f1_tip" type="box" pos="-0.001 0 0.008" size="0.0025 0.0045 0.009" class="leg_link" material="mat_crimson" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  </body>
                 </body>
-                <body name="gripper_jaw_r" pos="0 -0.022 0.008">
-                  <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.016"/>
-                  <geom name="jaw_r_geom" type="box" pos="0 0 0.015" size="0.009 0.0025 0.017" class="leg_link" material="mat_titanium" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
-                  <geom name="jaw_r_lip" type="box" pos="0 0.0025 0.031" size="0.009 0.0025 0.002" class="leg_link" material="mat_crimson" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+
+                <!-- Finger 2 (60 deg) -->
+                <body name="fin_f2_mount" pos="0.011 0.019 0.010" euler="0 0 1.0472">
+                  <joint name="fin_f2_base" type="hinge" axis="0 -1 0" range="-0.55 0.70" stiffness="0.0" damping="0.05"/>
+                  <geom name="fin_f2_prox" type="box" pos="0 0 0.009" size="0.003 0.005 0.010" class="leg_link" material="mat_servo" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  <body name="fin_f2_distal" pos="0 0 0.018">
+                    <joint name="fin_f2_flex" type="hinge" axis="0 -1 0" range="-0.05 0.75" stiffness="0.45" damping="0.03"/>
+                    <geom name="fin_f2_tip" type="box" pos="-0.001 0 0.008" size="0.0025 0.0045 0.009" class="leg_link" material="mat_crimson" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  </body>
+                </body>
+
+                <!-- Finger 3 (-60 deg) -->
+                <body name="fin_f3_mount" pos="0.011 -0.019 0.010" euler="0 0 -1.0472">
+                  <joint name="fin_f3_base" type="hinge" axis="0 -1 0" range="-0.55 0.70" stiffness="0.0" damping="0.05"/>
+                  <geom name="fin_f3_prox" type="box" pos="0 0 0.009" size="0.003 0.005 0.010" class="leg_link" material="mat_servo" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  <body name="fin_f3_distal" pos="0 0 0.018">
+                    <joint name="fin_f3_flex" type="hinge" axis="0 -1 0" range="-0.05 0.75" stiffness="0.45" damping="0.03"/>
+                    <geom name="fin_f3_tip" type="box" pos="-0.001 0 0.008" size="0.0025 0.0045 0.009" class="leg_link" material="mat_crimson" condim="4" friction="2.0 0.05 0.002" solref="0.004 1"/>
+                  </body>
                 </body>
               </body>
             </body>
@@ -314,13 +336,15 @@
 
   <tendon>
     <fixed name="gripper_tendon">
-      <joint joint="gripper_left" coef="1"/>
-      <joint joint="gripper_right" coef="1"/>
+      <joint joint="fin_f1_base" coef="1"/>
+      <joint joint="fin_f2_base" coef="1"/>
+      <joint joint="fin_f3_base" coef="1"/>
     </fixed>
   </tendon>
 
   <equality>
-    <joint joint1="gripper_left" joint2="gripper_right" polycoef="0 1 0 0 0"/>
+    <joint joint1="fin_f1_base" joint2="fin_f2_base" polycoef="0 1 0 0 0"/>
+    <joint joint1="fin_f1_base" joint2="fin_f3_base" polycoef="0 1 0 0 0"/>
   </equality>
 
   <actuator>
@@ -348,7 +372,7 @@
     <position name="act_tail_pitch_1" joint="tail_pitch_1" class="tail_base_servo" ctrlrange="-0.45 1.95"/>
     <position name="act_tail_pitch_2" joint="tail_pitch_2" class="tail_distal_servo" ctrlrange="-0.30 2.05"/>
     <position name="act_tail_pitch_3" joint="tail_pitch_3" class="tail_distal_servo" ctrlrange="-1.20 1.85"/>
-    <position name="act_gripper" tendon="gripper_tendon" kp="120.0" dampratio="1" forcerange="-4.5 4.5" ctrlrange="0 0.032"/>
+    <position name="act_gripper" tendon="gripper_tendon" kp="45.0" dampratio="1" forcerange="-4.5 4.5" ctrlrange="-1.50 1.80"/>
   </actuator>
 
   <sensor>

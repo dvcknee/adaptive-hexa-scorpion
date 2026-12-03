@@ -1,4 +1,4 @@
-"""Hold-to-move keyboard teleoperation with Arrow-key Aim + E Reach."""
+"""Hold-to-move keyboard teleoperation with Arrow-key Aim, E Reach, and Magnet."""
 
 import ctypes
 import sys
@@ -10,10 +10,16 @@ import mujoco.viewer
 import numpy as np
 
 from scorpion_sim.env.baseline_tetrapod import LEG_NAMES, TetrapodGait
-from scorpion_sim.env.tail_ik import DEFAULT_STANDBY_POSE, TailIKSolver
+from scorpion_sim.env.tail_ik import (
+    DEFAULT_STANDBY_POSE,
+    GRIPPER_CLOSE_CMD,
+    GRIPPER_OPEN_CMD,
+    ElectromagnetController,
+    TailIKSolver,
+)
 from scorpion_sim.view_model import DEFAULT_SCENE_PATH, apply_default_pose
 
-ACTION_KEYS: tuple[str, ...] = ("E", "G", "1", "2", "3", "4", "5", "6", "7", "8")
+ACTION_KEYS: tuple[str, ...] = ("E", "G", "M", "1", "2", "3", "4", "5", "6", "7", "8")
 TAIL_BASE_X = -0.098
 VK_LEFT = 0x25
 VK_UP = 0x26
@@ -23,12 +29,13 @@ VK_DOWN = 0x28
 
 @dataclass
 class TeleopState:
-    """Teleoperation command state (WASD drive + Arrow aim + E reach)."""
+    """Teleoperation command state (WASD drive + Arrow aim + E reach + Magnet)."""
 
     vx_cmd: float = 0.0
     wz_cmd: float = 0.0
     tail_reach: bool = False
     gripper_closed: bool = False
+    magnet_on: bool = False
     locked_legs: set[int] = field(default_factory=set)
     tail_cmd: np.ndarray = field(default_factory=lambda: DEFAULT_STANDBY_POSE.copy())
     tail_azimuth: float = 0.0
@@ -65,7 +72,7 @@ def apply_tail_aim_inputs(
 
 
 def handle_key_event(state: TeleopState, keycode: int) -> None:
-    """Handle discrete key-press action toggles (E, G, 1..8)."""
+    """Handle discrete key-press action toggles (E, G, M, 1..8)."""
     char = chr(keycode).upper() if 32 <= keycode <= 126 else ""
     if char == "E":
         state.tail_reach = not state.tail_reach
@@ -75,7 +82,10 @@ def handle_key_event(state: TeleopState, keycode: int) -> None:
         )
     elif char == "G":
         state.gripper_closed = not state.gripper_closed
-        print(f"[Teleop] Gripper: {'CLOSED' if state.gripper_closed else 'OPEN'}")
+        print(f"[Teleop] 3-Finger Gripper: {'CLOSED' if state.gripper_closed else 'OPEN'}")
+    elif char == "M":
+        state.magnet_on = not state.magnet_on
+        print(f"[Teleop] Electromagnet: {'ON' if state.magnet_on else 'OFF'}")
     elif char in "12345678":
         leg_idx = int(char) - 1
         if leg_idx in state.locked_legs:
@@ -87,7 +97,7 @@ def handle_key_event(state: TeleopState, keycode: int) -> None:
 
 
 def poll_windows_keys(state: TeleopState, dt: float) -> None:
-    """Poll WASD drive, Arrow-key tail aim, and E/G/1..8 toggles on Windows."""
+    """Poll WASD drive, Arrow-key tail aim, and E/G/M/1..8 toggles on Windows."""
     if sys.platform != "win32":
         return
     user32 = ctypes.windll.user32
@@ -123,8 +133,9 @@ def apply_teleop_step(
     ik: TailIKSolver,
     state: TeleopState,
     torso_id: int,
+    magnet: ElectromagnetController | None = None,
 ) -> None:
-    """Execute one teleop control step with Arrow aim + E extend/retract."""
+    """Execute one teleop control step with 3-finger Fin-Ray + electromagnet."""
     if abs(state.vx_cmd) > 1e-3 or abs(state.wz_cmd) > 1e-3:
         leg_targets = gait.step(model.opt.timestep, vx_cmd=state.vx_cmd, wz_cmd=state.wz_cmd)
     else:
@@ -135,11 +146,10 @@ def apply_teleop_step(
         leg_targets[2 * leg_idx + 1] = 0.45
     gait.apply(data, leg_targets)
 
-    gripper_cmd = 0.030 if state.gripper_closed else 0.0
+    gripper_cmd = GRIPPER_CLOSE_CMD if state.gripper_closed else GRIPPER_OPEN_CMD
     if state.tail_reach:
         torso_pos = data.xpos[torso_id]
         rot = data.xmat[torso_id].reshape(3, 3)
-        # Pull radius inward as height rises so the tail can lift high within its sphere
         reach_radius = 0.256 - 0.45 * max(0.0, state.tail_height)
         local_target = np.array(
             [
@@ -153,7 +163,6 @@ def apply_teleop_step(
         pitch_target = 2.35 if state.tail_height < 0.04 else None
         desired_tail, _ = ik.solve(data, target_world, target_pitch=pitch_target)
     else:
-        # High compact carry/aim pose showing live azimuth and height intent
         height_offset = np.clip(state.tail_height, -0.04, 0.20)
         desired_tail = np.array(
             [
@@ -169,10 +178,12 @@ def apply_teleop_step(
     delta = np.clip(desired_tail - state.tail_cmd, -max_step, max_step)
     state.tail_cmd = state.tail_cmd + delta
     ik.apply(data, state.tail_cmd, gripper_close=gripper_cmd)
+    if magnet is not None:
+        magnet.apply(data, state.magnet_on)
 
 
 def main() -> None:
-    """Launch MuJoCo viewer with WASD drive + Arrow tail aim + E reach."""
+    """Launch MuJoCo viewer with WASD drive, Arrow tail aim, E reach, G grip, M magnet."""
     model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
     data = mujoco.MjData(model)
     apply_default_pose(model, data)
@@ -180,6 +191,7 @@ def main() -> None:
 
     gait = TetrapodGait(model)
     ik = TailIKSolver(model)
+    magnet = ElectromagnetController(model)
     state = TeleopState()
     torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
 
@@ -190,7 +202,8 @@ def main() -> None:
         "  Hold Left/Right: Aim Tail 360-deg Left / Right\n"
         "  Hold Up/Down   : Aim Tail Height Up / Down\n"
         "  Press E        : Extend / Retract Tail toward Aimed Direction\n"
-        "  Press G        : Toggle Gripper Close / Open\n"
+        "  Press G        : Toggle 3-Finger Fin-Ray Gripper Close / Open\n"
+        "  Press M        : Toggle Center Electromagnet ON / OFF\n"
         "  Press 1..8     : Toggle Leg Lock (" + ", ".join(LEG_NAMES) + ")\n"
         "  Tab / Shift+Tab: Toggle Left / Right UI panels"
     )
@@ -204,7 +217,7 @@ def main() -> None:
         while viewer.is_running():
             step_start = time.perf_counter()
             poll_windows_keys(state, model.opt.timestep)
-            apply_teleop_step(model, data, gait, ik, state, torso_id)
+            apply_teleop_step(model, data, gait, ik, state, torso_id, magnet=magnet)
             mujoco.mj_step(model, data)
             viewer.sync()
             elapsed = time.perf_counter() - step_start

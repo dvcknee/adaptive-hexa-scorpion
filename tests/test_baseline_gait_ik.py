@@ -4,7 +4,12 @@ import mujoco
 import numpy as np
 
 from scorpion_sim.env.baseline_tetrapod import TetrapodGait
-from scorpion_sim.env.tail_ik import DEFAULT_STANDBY_POSE, TailIKSolver
+from scorpion_sim.env.tail_ik import (
+    DEFAULT_STANDBY_POSE,
+    GRIPPER_CLOSE_CMD,
+    GRIPPER_OPEN_CMD,
+    TailIKSolver,
+)
 from scorpion_sim.view_model import DEFAULT_SCENE_PATH, apply_default_pose
 
 
@@ -72,17 +77,17 @@ def test_tail_ik_grasps_and_lifts_50g_cube() -> None:
             mujoco.mj_step(model, data)
 
     cube_init = data.xpos[cube_id].copy()
-    run_phase(1.0, lambda: cube_init + np.array([0.005, 0.0, 0.042]), 0.0)
-    run_phase(1.0, lambda: cube_init + np.array([0.003, 0.0, 0.003]), 0.0)
-    run_phase(0.6, lambda: cube_init + np.array([0.003, 0.0, 0.003]), 0.028)
+    run_phase(1.0, lambda: cube_init + np.array([0.0, 0.0, 0.055]), GRIPPER_OPEN_CMD)
+    run_phase(1.0, lambda: cube_init + np.array([0.0, 0.0, 0.008]), GRIPPER_OPEN_CMD)
+    run_phase(0.6, lambda: cube_init + np.array([0.0, 0.0, 0.008]), GRIPPER_CLOSE_CMD)
 
     lift_steps = int(1.5 / dt)
     ramp_steps = int(0.8 / dt)
     for k in range(lift_steps):
         alpha = min(1.0, k / ramp_steps)
-        target = np.array([cube_init[0] + 0.003, 0.0, 0.020 + alpha * 0.052])
+        target = np.array([cube_init[0], 0.0, 0.024 + alpha * 0.052])
         angles, _ = ik.solve(data, target)
-        ik.apply(data, angles, gripper_close=0.028)
+        ik.apply(data, angles, gripper_close=GRIPPER_CLOSE_CMD)
         mujoco.mj_step(model, data)
 
     cube_z = float(data.xpos[cube_id, 2])

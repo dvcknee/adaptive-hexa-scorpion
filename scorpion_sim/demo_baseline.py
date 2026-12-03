@@ -7,7 +7,12 @@ import mujoco.viewer
 import numpy as np
 
 from scorpion_sim.env.baseline_tetrapod import TetrapodGait
-from scorpion_sim.env.tail_ik import DEFAULT_STANDBY_POSE, TailIKSolver
+from scorpion_sim.env.tail_ik import (
+    DEFAULT_STANDBY_POSE,
+    GRIPPER_CLOSE_CMD,
+    GRIPPER_OPEN_CMD,
+    TailIKSolver,
+)
 from scorpion_sim.view_model import DEFAULT_SCENE_PATH, apply_default_pose
 
 
@@ -29,7 +34,7 @@ def run_demo_step(
     if sim_time < 3.0 and dist_to_cube > 0.165:
         leg_targets = gait.step(dt, vx_cmd=1.0, wz_cmd=0.0)
         gait.apply(data, leg_targets)
-        ik.apply(data, DEFAULT_STANDBY_POSE, gripper_close=0.0)
+        ik.apply(data, DEFAULT_STANDBY_POSE, gripper_close=GRIPPER_OPEN_CMD)
         return
 
     # Stop walking and hold neutral stance
@@ -38,20 +43,20 @@ def run_demo_step(
     if sim_time < 4.5:
         hover_target = cube_pos + np.array([0.005, 0.0, 0.042])
         angles, _ = ik.solve(data, hover_target)
-        ik.apply(data, angles, gripper_close=0.0)
+        ik.apply(data, angles, gripper_close=GRIPPER_OPEN_CMD)
     elif sim_time < 6.0:
         grasp_target = cube_pos + np.array([0.003, 0.0, 0.003])
         angles, _ = ik.solve(data, grasp_target)
-        ik.apply(data, angles, gripper_close=0.0)
+        ik.apply(data, angles, gripper_close=GRIPPER_OPEN_CMD)
     elif sim_time < 7.5:
         grasp_target = cube_pos + np.array([0.003, 0.0, 0.003])
         angles, _ = ik.solve(data, grasp_target)
-        ik.apply(data, angles, gripper_close=0.028)
+        ik.apply(data, angles, gripper_close=GRIPPER_CLOSE_CMD)
     else:
         alpha = min(1.0, (sim_time - 7.5) / 0.8)
         lift_target = np.array([torso_pos[0] + 0.158, torso_pos[1], 0.020 + alpha * 0.052])
         angles, _ = ik.solve(data, lift_target)
-        ik.apply(data, angles, gripper_close=0.028)
+        ik.apply(data, angles, gripper_close=GRIPPER_CLOSE_CMD)
 
 
 def main() -> None:

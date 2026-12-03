@@ -4,7 +4,7 @@ import mujoco
 import numpy as np
 
 from scorpion_sim.env.baseline_tetrapod import TetrapodGait
-from scorpion_sim.env.tail_ik import TailIKSolver
+from scorpion_sim.env.tail_ik import GRIPPER_CLOSE_CMD, TailIKSolver
 from scorpion_sim.teleop_keyboard import (
     TeleopState,
     apply_drive_inputs,
@@ -40,6 +40,8 @@ def test_handle_key_event_action_toggles() -> None:
     assert state.tail_reach is True
     handle_key_event(state, ord("G"))
     assert state.gripper_closed is True
+    handle_key_event(state, ord("M"))
+    assert state.magnet_on is True
 
     handle_key_event(state, ord("3"))
     assert 2 in state.locked_legs
@@ -72,5 +74,5 @@ def test_apply_teleop_step_aims_and_extends_along_azimuth() -> None:
     assert np.isclose(data.ctrl[0], 0.0)
     assert np.isclose(data.ctrl[2], 0.0)
     assert np.isclose(data.ctrl[3], 0.45)
-    assert np.isclose(data.ctrl[ik.gripper_act_id], 0.030)
+    assert np.isclose(data.ctrl[ik.gripper_act_id], GRIPPER_CLOSE_CMD)
     assert state.tail_cmd[0] > 0.0
