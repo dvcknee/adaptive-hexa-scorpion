@@ -1,0 +1,201 @@
+<mujoco model="adaptive_hexa_scorpion">
+  <compiler angle="radian" coordinate="local" inertiafromgeom="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <default>
+    <joint damping="0.04" armature="0.001" frictionloss="0.01"/>
+    <geom condim="3" friction="0.9 0.005 0.0001" margin="0.001"/>
+    <default class="body_chassis">
+      <geom rgba="0.18 0.20 0.23 1" density="900"/>
+    </default>
+    <default class="claw_sensor">
+      <geom rgba="0.88 0.42 0.12 1" density="650"/>
+    </default>
+    <default class="leg_link">
+      <geom rgba="0.28 0.31 0.36 1" density="850"/>
+    </default>
+    <default class="leg_foot">
+      <geom type="sphere" size="0.008" rgba="0.10 0.10 0.10 1" friction="1.1 0.005 0.0001" density="1100"/>
+    </default>
+    <default class="tail_link">
+      <geom rgba="0.88 0.42 0.12 1" density="750"/>
+    </default>
+    <default class="leg_servo">
+      <position kp="6.0" dampratio="1" forcerange="-0.35 0.35"/>
+    </default>
+    <default class="tail_base_servo">
+      <position kp="10.0" dampratio="1" forcerange="-0.85 0.85"/>
+    </default>
+    <default class="tail_distal_servo">
+      <position kp="5.0" dampratio="1" forcerange="-0.35 0.35"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <body name="torso" pos="0 0 0.068">
+      <freejoint name="root_free"/>
+      <geom name="chassis_main" type="box" size="0.062 0.036 0.014" class="body_chassis"/>
+      <geom name="battery_counterweight" type="box" pos="-0.038 0 -0.002" size="0.022 0.028 0.012" rgba="0.12 0.38 0.65 1" mass="0.18"/>
+      <site name="imu_site" pos="0 0 0.012" size="0.005" rgba="0 1 0 1"/>
+
+      <!-- Fixed Front Sensor Claws + Camera -->
+      <camera name="front_cam" pos="0.068 0 0.012" euler="0 1.25 -1.5708" fovy="65"/>
+      <geom name="cam_housing" type="box" pos="0.065 0 0.006" size="0.008 0.014 0.008" rgba="0.1 0.1 0.1 1"/>
+
+      <body name="claw_left" pos="0.058 0.026 0.002">
+        <geom name="claw_left_arm" type="capsule" fromto="0 0 0 0.048 0.018 -0.004" size="0.006" class="claw_sensor"/>
+        <geom name="claw_left_tip" type="box" pos="0.052 0.020 -0.005" size="0.010 0.006 0.005" class="claw_sensor"/>
+        <site name="cliff_left_site" pos="0.056 0.020 -0.011" zaxis="0 0 -1" size="0.003" rgba="1 0 0 1"/>
+      </body>
+
+      <body name="claw_right" pos="0.058 -0.026 0.002">
+        <geom name="claw_right_arm" type="capsule" fromto="0 0 0 0.048 -0.018 -0.004" size="0.006" class="claw_sensor"/>
+        <geom name="claw_right_tip" type="box" pos="0.052 -0.020 -0.005" size="0.010 0.006 0.005" class="claw_sensor"/>
+        <site name="cliff_right_site" pos="0.056 -0.020 -0.011" zaxis="0 0 -1" size="0.003" rgba="1 0 0 1"/>
+      </body>
+
+      <!-- Left Legs (FL, ML, RL) -->
+      <body name="leg_fl_coxa" pos="0.038 0.036 0">
+        <joint name="fl_hip_yaw" type="hinge" axis="0 0 -1" range="-0.61 0.61"/>
+        <geom name="fl_coxa_geom" type="capsule" fromto="0 0 0 0 0.024 0" size="0.0055" class="leg_link"/>
+        <body name="leg_fl_femur" pos="0 0.024 0">
+          <joint name="fl_femur_pitch" type="hinge" axis="1 0 0" range="-1.13 0.96"/>
+          <geom name="fl_femur_geom" type="capsule" fromto="0 0 0 0 0.032 0.014" size="0.005" class="leg_link"/>
+          <geom name="fl_tibia_geom" type="capsule" fromto="0 0.032 0.014 0 0.044 -0.060" size="0.0045" class="leg_link"/>
+          <geom name="fl_foot" pos="0 0.044 -0.060" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_ml_coxa" pos="0.0 0.038 0">
+        <joint name="ml_hip_yaw" type="hinge" axis="0 0 -1" range="-0.61 0.61"/>
+        <geom name="ml_coxa_geom" type="capsule" fromto="0 0 0 0 0.024 0" size="0.0055" class="leg_link"/>
+        <body name="leg_ml_femur" pos="0 0.024 0">
+          <joint name="ml_femur_pitch" type="hinge" axis="1 0 0" range="-1.13 0.96"/>
+          <geom name="ml_femur_geom" type="capsule" fromto="0 0 0 0 0.032 0.014" size="0.005" class="leg_link"/>
+          <geom name="ml_tibia_geom" type="capsule" fromto="0 0.032 0.014 0 0.044 -0.060" size="0.0045" class="leg_link"/>
+          <geom name="ml_foot" pos="0 0.044 -0.060" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_rl_coxa" pos="-0.038 0.036 0">
+        <joint name="rl_hip_yaw" type="hinge" axis="0 0 -1" range="-0.61 0.61"/>
+        <geom name="rl_coxa_geom" type="capsule" fromto="0 0 0 0 0.024 0" size="0.0055" class="leg_link"/>
+        <body name="leg_rl_femur" pos="0 0.024 0">
+          <joint name="rl_femur_pitch" type="hinge" axis="1 0 0" range="-1.13 0.96"/>
+          <geom name="rl_femur_geom" type="capsule" fromto="0 0 0 0 0.032 0.014" size="0.005" class="leg_link"/>
+          <geom name="rl_tibia_geom" type="capsule" fromto="0 0.032 0.014 0 0.044 -0.060" size="0.0045" class="leg_link"/>
+          <geom name="rl_foot" pos="0 0.044 -0.060" class="leg_foot"/>
+        </body>
+      </body>
+
+      <!-- Right Legs (FR, MR, RR) -->
+      <body name="leg_fr_coxa" pos="0.038 -0.036 0">
+        <joint name="fr_hip_yaw" type="hinge" axis="0 0 1" range="-0.61 0.61"/>
+        <geom name="fr_coxa_geom" type="capsule" fromto="0 0 0 0 -0.024 0" size="0.0055" class="leg_link"/>
+        <body name="leg_fr_femur" pos="0 -0.024 0">
+          <joint name="fr_femur_pitch" type="hinge" axis="-1 0 0" range="-1.13 0.96"/>
+          <geom name="fr_femur_geom" type="capsule" fromto="0 0 0 0 -0.032 0.014" size="0.005" class="leg_link"/>
+          <geom name="fr_tibia_geom" type="capsule" fromto="0 -0.032 0.014 0 -0.044 -0.060" size="0.0045" class="leg_link"/>
+          <geom name="fr_foot" pos="0 -0.044 -0.060" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_mr_coxa" pos="0.0 -0.038 0">
+        <joint name="mr_hip_yaw" type="hinge" axis="0 0 1" range="-0.61 0.61"/>
+        <geom name="mr_coxa_geom" type="capsule" fromto="0 0 0 0 -0.024 0" size="0.0055" class="leg_link"/>
+        <body name="leg_mr_femur" pos="0 -0.024 0">
+          <joint name="mr_femur_pitch" type="hinge" axis="-1 0 0" range="-1.13 0.96"/>
+          <geom name="mr_femur_geom" type="capsule" fromto="0 0 0 0 -0.032 0.014" size="0.005" class="leg_link"/>
+          <geom name="mr_tibia_geom" type="capsule" fromto="0 -0.032 0.014 0 -0.044 -0.060" size="0.0045" class="leg_link"/>
+          <geom name="mr_foot" pos="0 -0.044 -0.060" class="leg_foot"/>
+        </body>
+      </body>
+
+      <body name="leg_rr_coxa" pos="-0.038 -0.036 0">
+        <joint name="rr_hip_yaw" type="hinge" axis="0 0 1" range="-0.61 0.61"/>
+        <geom name="rr_coxa_geom" type="capsule" fromto="0 0 0 0 -0.024 0" size="0.0055" class="leg_link"/>
+        <body name="leg_rr_femur" pos="0 -0.024 0">
+          <joint name="rr_femur_pitch" type="hinge" axis="-1 0 0" range="-1.13 0.96"/>
+          <geom name="rr_femur_geom" type="capsule" fromto="0 0 0 0 -0.032 0.014" size="0.005" class="leg_link"/>
+          <geom name="rr_tibia_geom" type="capsule" fromto="0 -0.032 0.014 0 -0.044 -0.060" size="0.0045" class="leg_link"/>
+          <geom name="rr_foot" pos="0 -0.044 -0.060" class="leg_foot"/>
+        </body>
+      </body>
+
+      <!-- 4-DOF Tail Arm + Mini Gripper -->
+      <body name="tail_base" pos="-0.056 0 0.016">
+        <joint name="tail_yaw" type="hinge" axis="0 0 1" range="-1.05 1.05"/>
+        <geom name="tail_turret" type="cylinder" size="0.014 0.010" class="tail_link"/>
+        <body name="tail_seg1" pos="0 0 0.012">
+          <joint name="tail_pitch_1" type="hinge" axis="0 1 0" range="-0.45 1.85"/>
+          <geom name="tail_seg1_geom" type="capsule" fromto="0 0 0 0 0 0.075" size="0.007" class="tail_link"/>
+          <body name="tail_seg2" pos="0 0 0.075">
+            <joint name="tail_pitch_2" type="hinge" axis="0 1 0" range="-0.30 2.00"/>
+            <geom name="tail_seg2_geom" type="capsule" fromto="0 0 0 0 0 0.075" size="0.006" class="tail_link"/>
+            <body name="tail_seg3" pos="0 0 0.075">
+              <joint name="tail_pitch_3" type="hinge" axis="0 1 0" range="-1.20 1.80"/>
+              <geom name="tail_seg3_geom" type="capsule" fromto="0 0 0 0 0 0.065" size="0.0055" class="tail_link"/>
+              <site name="tail_tip" pos="0 0 0.082" size="0.005" rgba="0 0.8 1 1"/>
+
+              <!-- Mini 2-finger gripper -->
+              <body name="gripper_palm" pos="0 0 0.065">
+                <geom name="gripper_palm_geom" type="box" size="0.006 0.016 0.005" rgba="0.2 0.2 0.2 1"/>
+                <body name="gripper_jaw_l" pos="0 0.012 0.006">
+                  <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.011"/>
+                  <geom name="jaw_l_geom" type="box" pos="0 0 0.010" size="0.005 0.0025 0.012" rgba="0.9 0.9 0.9 1"/>
+                </body>
+                <body name="gripper_jaw_r" pos="0 -0.012 0.006">
+                  <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.011"/>
+                  <geom name="jaw_r_geom" type="box" pos="0 0 0.010" size="0.005 0.0025 0.012" rgba="0.9 0.9 0.9 1"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <fixed name="gripper_tendon">
+      <joint joint="gripper_left" coef="1"/>
+      <joint joint="gripper_right" coef="1"/>
+    </fixed>
+  </tendon>
+
+  <equality>
+    <joint joint1="gripper_left" joint2="gripper_right" polycoef="0 1 0 0 0"/>
+  </equality>
+
+  <actuator>
+    <!-- 12 Leg Servos -->
+    <position name="act_fl_hip" joint="fl_hip_yaw" class="leg_servo" ctrlrange="-0.61 0.61"/>
+    <position name="act_fl_femur" joint="fl_femur_pitch" class="leg_servo" ctrlrange="-1.13 0.96"/>
+    <position name="act_ml_hip" joint="ml_hip_yaw" class="leg_servo" ctrlrange="-0.61 0.61"/>
+    <position name="act_ml_femur" joint="ml_femur_pitch" class="leg_servo" ctrlrange="-1.13 0.96"/>
+    <position name="act_rl_hip" joint="rl_hip_yaw" class="leg_servo" ctrlrange="-0.61 0.61"/>
+    <position name="act_rl_femur" joint="rl_femur_pitch" class="leg_servo" ctrlrange="-1.13 0.96"/>
+
+    <position name="act_fr_hip" joint="fr_hip_yaw" class="leg_servo" ctrlrange="-0.61 0.61"/>
+    <position name="act_fr_femur" joint="fr_femur_pitch" class="leg_servo" ctrlrange="-1.13 0.96"/>
+    <position name="act_mr_hip" joint="mr_hip_yaw" class="leg_servo" ctrlrange="-0.61 0.61"/>
+    <position name="act_mr_femur" joint="mr_femur_pitch" class="leg_servo" ctrlrange="-1.13 0.96"/>
+    <position name="act_rr_hip" joint="rr_hip_yaw" class="leg_servo" ctrlrange="-0.61 0.61"/>
+    <position name="act_rr_femur" joint="rr_femur_pitch" class="leg_servo" ctrlrange="-1.13 0.96"/>
+
+    <!-- 4 Tail Arm Servos + 1 Gripper -->
+    <position name="act_tail_yaw" joint="tail_yaw" class="tail_base_servo" ctrlrange="-1.05 1.05"/>
+    <position name="act_tail_pitch_1" joint="tail_pitch_1" class="tail_base_servo" ctrlrange="-0.45 1.85"/>
+    <position name="act_tail_pitch_2" joint="tail_pitch_2" class="tail_distal_servo" ctrlrange="-0.30 2.00"/>
+    <position name="act_tail_pitch_3" joint="tail_pitch_3" class="tail_distal_servo" ctrlrange="-1.20 1.80"/>
+    <position name="act_gripper" tendon="gripper_tendon" kp="20.0" dampratio="1" forcerange="-0.30 0.30" ctrlrange="0 0.022"/>
+  </actuator>
+
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu_site"/>
+    <gyro name="imu_gyro" site="imu_site"/>
+    <accelerometer name="imu_acc" site="imu_site"/>
+    <rangefinder name="cliff_left" site="cliff_left_site"/>
+    <rangefinder name="cliff_right" site="cliff_right_site"/>
+  </sensor>
+</mujoco>
