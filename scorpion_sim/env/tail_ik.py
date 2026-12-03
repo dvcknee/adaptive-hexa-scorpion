@@ -17,8 +17,8 @@ TAIL_ACTUATOR_NAMES: tuple[str, ...] = (
 )
 DEFAULT_STANDBY_POSE = np.array([0.0, 0.55, 1.35, 1.15], dtype=np.float64)
 DEFAULT_CARRY_POSE = np.array([0.0, 0.70, 0.85, 0.85], dtype=np.float64)
-GRIPPER_OPEN_CMD = -1.05
-GRIPPER_CLOSE_CMD = 1.65
+GRIPPER_OPEN_CMD = -1.20
+GRIPPER_CLOSE_CMD = 2.15
 
 
 class ElectromagnetController:
@@ -124,4 +124,4 @@ class TailIKSolver:
         """Write 4 tail joint targets and 3-finger tendon command into data.ctrl."""
         for act_id, angle in zip(self.act_ids, tail_angles, strict=True):
             data.ctrl[act_id] = float(angle)
-        data.ctrl[self.gripper_act_id] = float(np.clip(gripper_close, -1.50, 1.80))
+        data.ctrl[self.gripper_act_id] = float(np.clip(gripper_close, -1.95, 2.40))
