@@ -5,6 +5,8 @@
 ![ROS2](https://img.shields.io/badge/ROS2-Humble-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
+![Adaptive Hexa-Scorpion Demo](media/hero_scorpion.gif)
+
 An 8-legged desktop scorpion robot (25-30 cm) combining fault-tolerant Residual PPO locomotion in MuJoCo, a 4-DOF IK tail manipulator, and a 50 Hz ROS 2 Humble bridge.
 
 ## What Works & Known Limits
