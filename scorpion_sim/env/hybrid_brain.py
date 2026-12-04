@@ -78,9 +78,9 @@ class AutonomousBrain:
     patrol_speed: float = 0.85
     retreat_speed: float = -0.85
     turn_speed: float = 0.90
-    cliff_threshold_m: float = 0.085
+    cliff_threshold_m: float = 0.075
     turn_target_rad: float = 1.45
-    min_retreat_s: float = 0.50
+    min_retreat_s: float = 0.65
     max_retreat_s: float = 1.40
     max_turn_s: float = 1.80
     stall_window_s: float = 1.60

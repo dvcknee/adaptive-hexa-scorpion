@@ -79,7 +79,7 @@ def test_autonomous_brain_retreat_turn_and_stall_recovery() -> None:
     for _ in range(10):
         vx, wz = brain.step(0.02, data)
     data.sensordata[cl_adr] = 0.047
-    for _ in range(25):
+    for _ in range(33):
         vx, wz = brain.step(0.02, data)
     assert brain.state == "TURN"
     assert vx > -0.2

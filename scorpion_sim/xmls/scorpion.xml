@@ -105,7 +105,7 @@
         <geom name="claw_l_blade_out" type="box" pos="0.076 0.032 -0.003" size="0.013 0.0035 0.0045" euler="0 0 -0.05" class="vis_titanium"/>
         <geom name="claw_l_tip_out" type="box" pos="0.088 0.026 -0.003" size="0.009 0.003 0.0035" euler="0 0 -0.45" class="vis_crimson"/>
         <geom name="claw_l_blade_in" type="box" pos="0.074 0.020 -0.003" size="0.012 0.003 0.0035" euler="0 0 -0.35" class="vis_titanium"/>
-        <site name="cliff_left_site" pos="0.078 0.026 -0.010" zaxis="0 0 -1" size="0.003" rgba="1 0.1 0.1 1"/>
+        <site name="cliff_left_site" pos="0.082 0.036 -0.010" zaxis="0 0 -1" size="0.003" rgba="1 0.1 0.1 1"/>
       </body>
 
       <body name="claw_right" pos="0.068 -0.036 0.001">
@@ -119,7 +119,7 @@
         <geom name="claw_r_blade_out" type="box" pos="0.076 -0.032 -0.003" size="0.013 0.0035 0.0045" euler="0 0 0.05" class="vis_titanium"/>
         <geom name="claw_r_tip_out" type="box" pos="0.088 -0.026 -0.003" size="0.009 0.003 0.0035" euler="0 0 0.45" class="vis_crimson"/>
         <geom name="claw_r_blade_in" type="box" pos="0.074 -0.020 -0.003" size="0.012 0.003 0.0035" euler="0 0 0.35" class="vis_titanium"/>
-        <site name="cliff_right_site" pos="0.078 -0.026 -0.010" zaxis="0 0 -1" size="0.003" rgba="1 0.1 0.1 1"/>
+        <site name="cliff_right_site" pos="0.082 -0.036 -0.010" zaxis="0 0 -1" size="0.003" rgba="1 0.1 0.1 1"/>
       </body>
 
       <!-- 4 Left Legs (L1..L4): High-knee V-arch (~20 cm wide stance, ~4.4 cm X spacing) -->
