@@ -7,7 +7,7 @@
 
 ![Adaptive Hexa-Scorpion Demo](media/hero_scorpion.gif)
 
-An 8-legged desktop scorpion robot (25-30 cm) combining fault-tolerant Residual PPO locomotion in MuJoCo, a 4-DOF IK tail manipulator, and a 50 Hz ROS 2 Humble bridge.
+An 8-legged desktop scorpion robot combining fault-tolerant Residual PPO locomotion in MuJoCo, a 4-DOF IK tail manipulator, and a 50 Hz ROS 2 Humble bridge.
 
 ## What Works & Known Limits
 - **Fault-tolerant walking (`models/scorpion_residual.onnx`):** With 2 diagonal legs locked (`L2, R3`), the ONNX residual policy covers `+0.410 m` with `+0.023 m` lateral drift in 2.5s, compared to `+0.268 m` and `-0.177 m` drift on the CPG baseline (`docs/BENCHMARKS.md`).
