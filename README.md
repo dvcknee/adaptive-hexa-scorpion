@@ -10,22 +10,22 @@ An 8-legged desktop scorpion robot (25-30 cm) combining fault-tolerant Residual 
 ## What Works & Known Limits
 - **Fault-tolerant walking (`models/scorpion_residual.onnx`):** With 2 diagonal legs locked (`L2, R3`), the ONNX residual policy covers `+0.410 m` with `+0.023 m` lateral drift in 2.5s, compared to `+0.268 m` and `-0.177 m` drift on the CPG baseline (`docs/BENCHMARKS.md`).
 - **Known RL scope limit:** The PPO residual is trained for forward walking (`vx_cmd > 0.05`); reverse and in-place turning fall back to the symmetric `TetrapodGait` CPG.
-- **Uneven micro-terrain & tabletop patrol:** Clears 5-10 mm desktop slats (`scene_obstacles.xml`) without falling, and `AutonomousBrain` retreats and turns away from tabletop drop-offs using two front claw rangefinders (no rear cliff sensors).
+- **Uneven terrain & tabletop patrol:** On asymmetric 15-18 mm roll bumps and 22 mm steps (`scene_obstacles.xml`), the CPG baseline tips/falls (`fell=True`), while `onnx_residual` climbs and stays upright (`min_z=0.056 m`, `fell=False`). `AutonomousBrain` retreats and turns away from tabletop drop-offs using two front claw rangefinders (no rear cliff sensors).
 - **Decoupled ROS 2 Humble bridge:** `scorpion_sim_node` (MuJoCo plant) and `scorpion_controller_node` (50 Hz ONNX + CPG) communicate over `/joint_targets`, ready to swap in a physical MCU driver in Phase 2.
 
 ## Challenge Showcase
 
 ### 1. Locomotion & Autonomy
 
-| 2-Leg Fault Recovery (`L2, R3` locked) | Uneven Slats (`5-10 mm`, `scene_obstacles.xml`) | Autonomous Tabletop Cliff Patrol |
+| 2-Leg Fault Recovery (`L2, R3` locked) | Roll Bumps (`15-18 mm`) & `22 mm` Steps | Autonomous Tabletop Cliff Patrol |
 |---|---|---|
-| ![2-leg fault walk](media/fault_2leg.gif) | ![Uneven slats walk](media/uneven_slats.gif) | ![Autonomous cliff patrol](media/auto_patrol.gif) |
+| ![2-leg fault walk](media/fault_2leg.gif) | ![Hard obstacle walk](media/uneven_slats.gif) | ![Autonomous cliff patrol](media/auto_patrol.gif) |
 
 ### 2. 4-DOF Tail Manipulation
 
-| 3-Finger Fin-Ray Grasp (`50g` cube, `z > 8 cm`) | Rear Electromagnet Pickup (steel plate, `z > 6 cm`) |
-|---|---|
-| ![Tail IK grasp](media/tail_ik_grasp.gif) | ![Tail magnet pickup](media/tail_magnet_pickup.gif) |
+| 3-Finger Grasp (`50g` cube, `z > 8 cm`) | Side Reach Grasp (`60g` cylinder, `z > 8 cm`) | Rear Electromagnet (steel plate, `z > 6 cm`) |
+|---|---|---|
+| ![Tail IK grasp](media/tail_ik_grasp.gif) | ![Tail cylinder grasp](media/tail_cylinder_grasp.gif) | ![Tail magnet pickup](media/tail_magnet_pickup.gif) |
 
 ## Quickstart
 

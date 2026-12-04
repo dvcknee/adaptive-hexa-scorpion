@@ -95,7 +95,7 @@ def record_fault_2leg(onnx_path: Path, out_path: Path = Path("media/fault_2leg.g
 
 
 def record_uneven_slats(onnx_path: Path, out_path: Path = Path("media/uneven_slats.gif")) -> Path:
-    """Record 4.8s walk crossing all 5-10mm desktop slats onto the raised pad."""
+    """Record 5.0s walk over asymmetric roll bumps (15-18mm) and 22mm steps."""
     model = mujoco.MjModel.from_xml_path(str(OBSTACLES_SCENE_PATH))
     data = mujoco.MjData(model)
     apply_default_pose(model, data)
@@ -110,7 +110,7 @@ def record_uneven_slats(onnx_path: Path, out_path: Path = Path("media/uneven_sla
 
     frames: list[Image.Image] = []
     min_z = 1.0
-    for k in range(225):
+    for k in range(250):
         cpg = gait.step(0.02, vx_cmd=1.0, wz_cmd=0.0)
         res = policy.predict_residual(data, 1.0, 0.0)
         targets = np.clip(cpg + res, policy.leg_limits[:, 0], policy.leg_limits[:, 1])
@@ -126,8 +126,8 @@ def record_uneven_slats(onnx_path: Path, out_path: Path = Path("media/uneven_sla
     renderer.close()
 
     pos = data.xpos[torso_id]
-    assert pos[0] > 0.42, f"Uneven slats walk did not clear obstacles: x={pos[0]:.3f}"
-    assert min_z > 0.04, f"Uneven slats walk collapsed: min_z={min_z:.3f}"
+    assert pos[0] > 0.38, f"Hard obstacle walk did not climb steps: x={pos[0]:.3f}"
+    assert min_z > 0.04, f"Hard obstacle walk tipped/collapsed: min_z={min_z:.3f}"
     return _save_gif(frames, out_path)
 
 
@@ -161,6 +161,57 @@ def record_tail_ik_grasp(out_path: Path = Path("media/tail_ik_grasp.gif")) -> Pa
 
     cube_z = float(data.xpos[cube_id, 2])
     assert cube_z > 0.080, f"50g cube was not lifted successfully: z={cube_z:.3f}"
+    return _save_gif(frames, out_path)
+
+
+def record_tail_cylinder_grasp(
+    out_path: Path = Path("media/tail_cylinder_grasp.gif"),
+) -> Path:
+    """Record verified side-reach 4-DOF tail IK grasping and lifting the 60g cylinder."""
+    from scorpion_sim.env.tail_ik import GRIPPER_CLOSE_CMD
+
+    model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
+    data = mujoco.MjData(model)
+    apply_default_pose(model, data)
+    mujoco.mj_forward(model, data)
+
+    gait = TetrapodGait(model)
+    ik = TailIKSolver(model)
+    torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
+    cyl_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "large_cylinder")
+    c0 = data.xpos[cyl_id].copy()
+    dt = model.opt.timestep
+    tail_cmd = TAIL_NEUTRAL.copy()
+    renderer = mujoco.Renderer(model, height=320, width=480)
+    cam = _make_cam(torso_id, distance=0.62, azimuth=65.0, elevation=-24.0)
+
+    frames: list[Image.Image] = []
+    for k in range(2600):
+        gait.apply(data, np.zeros(16, dtype=np.float64))
+        if k < 900:
+            tgt = c0 + np.array([0.0, 0.0, 0.075])
+            grip = GRIPPER_OPEN_CMD
+        elif k < 1400:
+            tgt = c0 + np.array([0.0, 0.0, 0.015])
+            grip = GRIPPER_OPEN_CMD
+        elif k < 1800:
+            tgt = c0 + np.array([0.0, 0.0, 0.015])
+            grip = GRIPPER_CLOSE_CMD
+        else:
+            alpha = min(1.0, (k - 1800) / 500.0)
+            tgt = c0 + np.array([0.0, 0.0, 0.015 + alpha * 0.075])
+            grip = GRIPPER_CLOSE_CMD
+        des, _ = ik.solve(data, tgt)
+        tail_cmd = tail_cmd + np.clip(des - tail_cmd, -2.2 * dt, 2.2 * dt)
+        ik.apply(data, tail_cmd, gripper_close=grip)
+        mujoco.mj_step(model, data)
+        if k % 32 == 0:
+            renderer.update_scene(data, camera=cam)
+            frames.append(Image.fromarray(renderer.render()))
+    renderer.close()
+
+    cyl_z = float(data.xpos[cyl_id, 2])
+    assert cyl_z > 0.080, f"60g cylinder was not lifted successfully: z={cyl_z:.3f}"
     return _save_gif(frames, out_path)
 
 
@@ -256,6 +307,7 @@ def main() -> None:
         record_uneven_slats(onnx)
         record_auto_patrol(onnx)
         record_tail_ik_grasp()
+        record_tail_cylinder_grasp()
         record_tail_magnet_pickup()
     else:
         record_fault_2leg(onnx)

@@ -94,3 +94,38 @@ def test_tail_ik_grasps_and_lifts_50g_cube() -> None:
     torso_z = float(data.xpos[torso_id, 2])
     assert cube_z > 0.032
     assert 0.030 < torso_z < 0.085
+
+
+def test_tail_ik_grasps_and_lifts_60g_cylinder() -> None:
+    """Verify the tail reaches to the side, grasps, and lifts the 60g cylinder."""
+    model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
+    data = mujoco.MjData(model)
+    apply_default_pose(model, data)
+    mujoco.mj_forward(model, data)
+
+    ik = TailIKSolver(model)
+    cyl_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "large_cylinder")
+    c0 = data.xpos[cyl_id].copy()
+    dt = model.opt.timestep
+    tail_cmd = np.array([0.0, 0.18, 0.70, 0.90], dtype=np.float64)
+
+    for k in range(2600):
+        if k < 900:
+            tgt = c0 + np.array([0.0, 0.0, 0.075])
+            grip = GRIPPER_OPEN_CMD
+        elif k < 1400:
+            tgt = c0 + np.array([0.0, 0.0, 0.015])
+            grip = GRIPPER_OPEN_CMD
+        elif k < 1800:
+            tgt = c0 + np.array([0.0, 0.0, 0.015])
+            grip = GRIPPER_CLOSE_CMD
+        else:
+            alpha = min(1.0, (k - 1800) / 500.0)
+            tgt = c0 + np.array([0.0, 0.0, 0.015 + alpha * 0.075])
+            grip = GRIPPER_CLOSE_CMD
+        des, _ = ik.solve(data, tgt)
+        tail_cmd = tail_cmd + np.clip(des - tail_cmd, -2.2 * dt, 2.2 * dt)
+        ik.apply(data, tail_cmd, gripper_close=grip)
+        mujoco.mj_step(model, data)
+
+    assert float(data.xpos[cyl_id, 2]) > 0.080

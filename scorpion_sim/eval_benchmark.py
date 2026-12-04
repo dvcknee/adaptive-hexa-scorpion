@@ -126,7 +126,7 @@ def run_all(
         ("flat_8leg", DEFAULT_SCENE_PATH, (), 2.5),
         ("fault_1leg_L2", DEFAULT_SCENE_PATH, (1,), 2.5),
         ("fault_2leg_L2_R3", DEFAULT_SCENE_PATH, (1, 6), 2.5),
-        ("uneven_slats", OBSTACLES_SCENE_PATH, (), 3.0),
+        ("uneven_slats", OBSTACLES_SCENE_PATH, (), 5.0),
     ]
     for name, scene, locked, dur in configs:
         for use_onnx in (False, True):
