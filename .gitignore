@@ -21,6 +21,7 @@ tensorboard/
 *.pth
 *.zip
 *.onnx
+!models/scorpion_residual.onnx
 
 # OS and CAD temporary files
 .DS_Store

@@ -23,6 +23,8 @@ cd ~/scorpion_ws && colcon build --symlink-install
 source ~/scorpion_ws/install/setup.bash
 cd /mnt/d/Scorpion
 ros2 launch scorpion_ros2 scorpion_bridge.launch.py
+# Or run decoupled sim plant + controller nodes over /joint_targets:
+ros2 launch scorpion_ros2 scorpion_split.launch.py
 ```
 
 ## 3. Topics
