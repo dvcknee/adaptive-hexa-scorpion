@@ -51,6 +51,47 @@ def _make_cam(
     return cam
 
 
+def record_hero_walk(
+    onnx_path: Path, out_path: Path = Path("media/hero_scorpion.gif")
+) -> Path:
+    """Record a crisp 3.6s 8-leg ONNX hero walk staying upright and centered."""
+    model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
+    data = mujoco.MjData(model)
+    apply_default_pose(model, data)
+    data.qpos[0] = -0.28
+    mujoco.mj_forward(model, data)
+
+    gait = TetrapodGait(model)
+    ik = TailIKSolver(model)
+    policy = OnnxResidualPolicy(model, onnx_path)
+    torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
+    renderer = mujoco.Renderer(model, height=380, width=600)
+    cam = _make_cam(torso_id, distance=0.66, azimuth=135.0, elevation=-22.0)
+
+    frames: list[Image.Image] = []
+    min_z = 1.0
+    for k in range(180):
+        cpg = gait.step(0.02, vx_cmd=1.0, wz_cmd=0.0)
+        res = policy.predict_residual(data, 1.0, 0.0)
+        targets = np.clip(cpg + res, policy.leg_limits[:, 0], policy.leg_limits[:, 1])
+        gait.apply(data, targets)
+        ik.apply(data, TAIL_NEUTRAL, gripper_close=GRIPPER_OPEN_CMD)
+        for _ in range(10):
+            mujoco.mj_step(model, data)
+        policy.record_tracking_error(data, targets)
+        min_z = min(min_z, float(data.xpos[torso_id, 2]))
+        if k % 2 == 0:
+            renderer.update_scene(data, camera=cam)
+            frames.append(Image.fromarray(renderer.render()))
+    renderer.close()
+
+    pos = data.xpos[torso_id]
+    assert float(pos[0]) - (-0.28) > 0.40, f"Hero walk too short: x={pos[0]:.3f}"
+    assert abs(float(pos[1])) < 0.06, f"Hero walk drifted: y={pos[1]:.3f}"
+    assert min_z > 0.050, f"Hero walk dropped too low: min_z={min_z:.3f}"
+    return _save_gif(frames, out_path, duration_ms=40)
+
+
 def record_fault_2leg(onnx_path: Path, out_path: Path = Path("media/fault_2leg.gif")) -> Path:
     """Record 4.0s adaptive ONNX walk with 2 diagonal legs (L2, R3) locked."""
     model = mujoco.MjModel.from_xml_path(str(DEFAULT_SCENE_PATH))
@@ -304,6 +345,7 @@ def main() -> None:
     onnx = Path("models/scorpion_residual.onnx")
 
     if args.all:
+        record_hero_walk(onnx)
         record_fault_2leg(onnx)
         record_uneven_slats(onnx)
         record_auto_patrol(onnx)
