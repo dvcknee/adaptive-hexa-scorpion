@@ -67,7 +67,8 @@ uv run python -m scorpion_sim.train
 ```
 
 ## Documentation & Roadmap
-- [Benchmarks & Torque Audit](docs/BENCHMARKS.md) | [RL Experiments Log](docs/rl_experiments.md)
-- [System Architecture](docs/architecture.md) | [ROS 2 Humble WSL2 Guide](docs/ros2_wsl2.md)
+- [System Architecture & ROS 2 Contract](docs/architecture.md) | [RL Formulation & Model Card](docs/rl_experiments.md)
+- [Benchmarks & Torque Audit](docs/BENCHMARKS.md) | [ROS 2 Humble WSL2 Guide](docs/ros2_wsl2.md)
+- **Control Spec:** 50 Hz loop, `124`-dim obs -> `16`-dim residual (`±0.25 rad` over CPG), `20`-DOF `/joint_targets` contract between `controller_node` and `sim_node`.
 - **Phase 1 (Done):** MuJoCo physics, Residual PPO (`run_002`), Tail IK, challenge worlds, ONNX 50 Hz, split ROS 2 Humble nodes.
 - **Phase 2 (Next):** Hardware BOM from RMS torque (`>=10-15 kg.cm` servos), STM32/ESP32 UART driver replacing `scorpion_sim_node`, and 3D-printed chassis.
