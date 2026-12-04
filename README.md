@@ -15,11 +15,17 @@ An 8-legged desktop scorpion robot (25-30 cm) combining fault-tolerant Residual 
 
 ## Challenge Showcase
 
-| 2-Leg Fault Recovery (`L2, R3` locked) | Uneven Slats (`5-10 mm`, `scene_obstacles.xml`) |
+### 1. Locomotion & Autonomy
+
+| 2-Leg Fault Recovery (`L2, R3` locked) | Uneven Slats (`5-10 mm`, `scene_obstacles.xml`) | Autonomous Tabletop Cliff Patrol |
+|---|---|---|
+| ![2-leg fault walk](media/fault_2leg.gif) | ![Uneven slats walk](media/uneven_slats.gif) | ![Autonomous cliff patrol](media/auto_patrol.gif) |
+
+### 2. 4-DOF Tail Manipulation
+
+| 3-Finger Fin-Ray Grasp (`50g` cube, `z > 8 cm`) | Rear Electromagnet Pickup (steel plate, `z > 6 cm`) |
 |---|---|
-| ![2-leg fault walk](media/fault_2leg.gif) | ![Uneven slats walk](media/uneven_slats.gif) |
-| **4-DOF Tail IK Grasp (`50g` cube)** | **Autonomous Tabletop Cliff Patrol** |
-| ![Tail IK grasp](media/tail_ik_grasp.gif) | ![Autonomous cliff patrol](media/auto_patrol.gif) |
+| ![Tail IK grasp](media/tail_ik_grasp.gif) | ![Tail magnet pickup](media/tail_magnet_pickup.gif) |
 
 ## Quickstart
 
