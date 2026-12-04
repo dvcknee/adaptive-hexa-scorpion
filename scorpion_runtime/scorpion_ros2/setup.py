@@ -23,6 +23,7 @@ setup(
         "console_scripts": [
             "scorpion_bridge = scorpion_ros2.bridge_node:main",
             "scorpion_sim_node = scorpion_ros2.sim_node:main",
+            "scorpion_hw_node = scorpion_ros2.hw_node:main",
             "scorpion_controller_node = scorpion_ros2.controller_node:main",
         ],
     },

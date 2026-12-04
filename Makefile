@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: test lint infer torque eval record ros2-build ros2-split
+.PHONY: test lint infer torque eval record ros2-build ros2-split ros2-hw
 
 test:
 	$(UV) run pytest -v
@@ -25,3 +25,6 @@ ros2-build:
 
 ros2-split:
 	wsl -d Ubuntu-22.04 -- bash -lc "source /opt/ros/humble/setup.bash && source ~/scorpion_ws/install/setup.bash && cd /mnt/d/Scorpion && ros2 launch scorpion_ros2 scorpion_split.launch.py"
+
+ros2-hw:
+	wsl -d Ubuntu-22.04 -- bash -lc "source /opt/ros/humble/setup.bash && source ~/scorpion_ws/install/setup.bash && cd /mnt/d/Scorpion && ros2 launch scorpion_ros2 scorpion_hw.launch.py"
