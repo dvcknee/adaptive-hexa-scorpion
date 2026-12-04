@@ -22,13 +22,11 @@
     <!-- Dark industrial tabletop (1.2m x 1.2m) -->
     <geom name="tabletop" type="box" pos="0 0 -0.02" size="0.60 0.60 0.02" material="table_mat" condim="3" friction="0.9 0.005 0.0001"/>
 
-    <!-- Asymmetric roll-inducing bumps (15mm left-only, 18mm right-only) -->
-    <geom name="bump_left" type="box" pos="0.17 0.075 0.0075" size="0.018 0.085 0.0075" material="slat_mat" condim="3" friction="0.95 0.005 0.0001"/>
-    <geom name="bump_right" type="box" pos="0.26 -0.075 0.0090" size="0.018 0.085 0.0090" material="slat_mat" condim="3" friction="0.95 0.005 0.0001"/>
-
-    <!-- Two-tier desktop steps (12mm -> 22mm) + exit ramp -->
-    <geom name="step_1" type="box" pos="0.36 0.0 0.006" size="0.040 0.26 0.006" material="pad_mat" condim="3" friction="0.95 0.005 0.0001"/>
-    <geom name="step_2" type="box" pos="0.44 0.0 0.011" size="0.045 0.26 0.011" material="pad_mat" condim="3" friction="0.95 0.005 0.0001"/>
-    <geom name="ramp_down" type="box" pos="0.525 0.0 0.010" size="0.055 0.26 0.004" euler="0 0.20 0" material="ramp_mat" condim="3" friction="0.95 0.005 0.0001"/>
+    <!-- Elevated obstacle bridge: ramp up -> asymmetric roll bumps -> ramp down -->
+    <geom name="ramp_up" type="box" pos="0.18 0.0 0.005" size="0.055 0.26 0.003" euler="0 -0.15 0" material="ramp_mat" condim="3" friction="0.95 0.005 0.0001"/>
+    <geom name="bridge_deck" type="box" pos="0.33 0.0 0.007" size="0.105 0.26 0.007" material="pad_mat" condim="3" friction="0.95 0.005 0.0001"/>
+    <geom name="bump_left" type="box" pos="0.26 0.08 0.016" size="0.015 0.08 0.003" material="slat_mat" condim="3" friction="0.95 0.005 0.0001"/>
+    <geom name="bump_right" type="box" pos="0.29 -0.08 0.016" size="0.015 0.08 0.003" material="slat_mat" condim="3" friction="0.95 0.005 0.0001"/>
+    <geom name="ramp_down" type="box" pos="0.485 0.0 0.005" size="0.055 0.26 0.003" euler="0 0.15 0" material="ramp_mat" condim="3" friction="0.95 0.005 0.0001"/>
   </worldbody>
 </mujoco>

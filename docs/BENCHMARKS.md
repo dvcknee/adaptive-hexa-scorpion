@@ -12,8 +12,8 @@ All locomotion numbers below are generated deterministically by `uv run python -
 | 1-leg locked `L2` | `onnx_residual` | 2.5s | +0.344 | +0.004 | 0.056 | False |
 | 2-leg locked `L2, R3` | `cpg_baseline` | 2.5s | +0.268 | -0.177 | 0.053 | False |
 | 2-leg locked `L2, R3` | `onnx_residual` | 2.5s | +0.410 | +0.023 | 0.056 | False |
-| Uneven 15-18mm roll bumps + 22mm steps (`scene_obstacles.xml`) | `cpg_baseline` | 5.0s | +1.024 | +0.083 | -3.402 | True |
-| Uneven 15-18mm roll bumps + 22mm steps (`scene_obstacles.xml`) | `onnx_residual` | 5.0s | +0.418 | -0.181 | 0.056 | False |
+| Uneven ramp + roll bumps (`scene_obstacles.xml`) | `cpg_baseline` | 4.0s | +0.756 | +0.022 | -0.574 | True |
+| Uneven ramp + roll bumps (`scene_obstacles.xml`) | `onnx_residual` | 4.0s | +0.536 | -0.091 | 0.056 | False |
 | Tabletop edge patrol (`x0=0.30m`, 2 retreats) | `autonomous_brain_onnx` | 12.0s | +0.331 | +0.284 | 0.054 | False |
 
 ## 2. Unclipped Actuator Torque Audit (Phase 2 Sizing)

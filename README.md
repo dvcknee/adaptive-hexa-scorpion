@@ -10,14 +10,14 @@ An 8-legged desktop scorpion robot (25-30 cm) combining fault-tolerant Residual 
 ## What Works & Known Limits
 - **Fault-tolerant walking (`models/scorpion_residual.onnx`):** With 2 diagonal legs locked (`L2, R3`), the ONNX residual policy covers `+0.410 m` with `+0.023 m` lateral drift in 2.5s, compared to `+0.268 m` and `-0.177 m` drift on the CPG baseline (`docs/BENCHMARKS.md`).
 - **Known RL scope limit:** The PPO residual is trained for forward walking (`vx_cmd > 0.05`); reverse and in-place turning fall back to the symmetric `TetrapodGait` CPG.
-- **Uneven terrain & tabletop patrol:** On asymmetric 15-18 mm roll bumps and 22 mm steps (`scene_obstacles.xml`), the CPG baseline tips/falls (`fell=True`), while `onnx_residual` climbs and stays upright (`min_z=0.056 m`, `fell=False`). `AutonomousBrain` retreats and turns away from tabletop drop-offs using two front claw rangefinders (no rear cliff sensors).
+- **Uneven terrain & tabletop patrol:** On an elevated ramp bridge with asymmetric roll bumps (`scene_obstacles.xml`), the CPG baseline tips/falls (`fell=True`), while `onnx_residual` climbs, crosses, and descends upright (`x=+0.536 m`, `min_z=0.056 m`, `fell=False`). `AutonomousBrain` retreats and turns away from tabletop drop-offs using two front claw rangefinders (no rear cliff sensors).
 - **Decoupled ROS 2 Humble bridge:** `scorpion_sim_node` (MuJoCo plant) and `scorpion_controller_node` (50 Hz ONNX + CPG) communicate over `/joint_targets`, ready to swap in a physical MCU driver in Phase 2.
 
 ## Challenge Showcase
 
 ### 1. Locomotion & Autonomy
 
-| 2-Leg Fault Recovery (`L2, R3` locked) | Roll Bumps (`15-18 mm`) & `22 mm` Steps | Autonomous Tabletop Cliff Patrol |
+| 2-Leg Fault Recovery (`L2, R3` locked) | Elevated Bridge & Roll Bumps | Autonomous Tabletop Cliff Patrol |
 |---|---|---|
 | ![2-leg fault walk](media/fault_2leg.gif) | ![Hard obstacle walk](media/uneven_slats.gif) | ![Autonomous cliff patrol](media/auto_patrol.gif) |
 

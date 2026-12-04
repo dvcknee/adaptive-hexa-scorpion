@@ -95,7 +95,7 @@ def record_fault_2leg(onnx_path: Path, out_path: Path = Path("media/fault_2leg.g
 
 
 def record_uneven_slats(onnx_path: Path, out_path: Path = Path("media/uneven_slats.gif")) -> Path:
-    """Record 5.0s walk over asymmetric roll bumps (15-18mm) and 22mm steps."""
+    """Record 4.8s straight walk over elevated bridge, asymmetric roll bumps, and ramp."""
     model = mujoco.MjModel.from_xml_path(str(OBSTACLES_SCENE_PATH))
     data = mujoco.MjData(model)
     apply_default_pose(model, data)
@@ -106,11 +106,11 @@ def record_uneven_slats(onnx_path: Path, out_path: Path = Path("media/uneven_sla
     policy = OnnxResidualPolicy(model, onnx_path)
     torso_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "torso")
     renderer = mujoco.Renderer(model, height=320, width=480)
-    cam = _make_cam(torso_id, distance=0.72, azimuth=120.0, elevation=-22.0)
+    cam = _make_cam(torso_id, distance=0.72, azimuth=135.0, elevation=-22.0)
 
     frames: list[Image.Image] = []
     min_z = 1.0
-    for k in range(250):
+    for k in range(200):
         cpg = gait.step(0.02, vx_cmd=1.0, wz_cmd=0.0)
         res = policy.predict_residual(data, 1.0, 0.0)
         targets = np.clip(cpg + res, policy.leg_limits[:, 0], policy.leg_limits[:, 1])
@@ -120,15 +120,16 @@ def record_uneven_slats(onnx_path: Path, out_path: Path = Path("media/uneven_sla
             mujoco.mj_step(model, data)
         policy.record_tracking_error(data, targets)
         min_z = min(min_z, float(data.xpos[torso_id, 2]))
-        if k % 3 == 0:
+        if k % 2 == 0:
             renderer.update_scene(data, camera=cam)
             frames.append(Image.fromarray(renderer.render()))
     renderer.close()
 
     pos = data.xpos[torso_id]
-    assert pos[0] > 0.38, f"Hard obstacle walk did not climb steps: x={pos[0]:.3f}"
+    assert pos[0] > 0.42, f"Hard obstacle walk did not cross bridge: x={pos[0]:.3f}"
+    assert abs(pos[1]) < 0.12, f"Hard obstacle walk drifted off course: y={pos[1]:.3f}"
     assert min_z > 0.04, f"Hard obstacle walk tipped/collapsed: min_z={min_z:.3f}"
-    return _save_gif(frames, out_path)
+    return _save_gif(frames, out_path, duration_ms=40)
 
 
 def record_tail_ik_grasp(out_path: Path = Path("media/tail_ik_grasp.gif")) -> Path:
@@ -183,7 +184,7 @@ def record_tail_cylinder_grasp(
     dt = model.opt.timestep
     tail_cmd = TAIL_NEUTRAL.copy()
     renderer = mujoco.Renderer(model, height=320, width=480)
-    cam = _make_cam(torso_id, distance=0.62, azimuth=65.0, elevation=-24.0)
+    cam = _make_cam(torso_id, distance=0.58, azimuth=-125.0, elevation=-22.0)
 
     frames: list[Image.Image] = []
     for k in range(2600):
