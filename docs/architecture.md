@@ -1,7 +1,7 @@
 # System Architecture
 
 ## Target Morphology (25-30 cm Desktop Scale)
-- **Locomotion:** 8 legs x 2 DOF (16 joints: hip yaw + femur pitch).
+- **Locomotion:** 8 legs x 2 DOF (16 joints: hip yaw + femur pitch). *(The repository retains its initial `adaptive-hexa-scorpion` name; the chassis was expanded from 6 to 8 legs to preserve static stability under 1-2 leg lock faults.)*
 - **Front Pincers:** 2 fixed sculpted sensor mounts carrying downward cliff sensors and a front camera.
 - **Tail Manipulator:** 4-DOF arm (1 base yaw + 3 pitch links) + 1 mini gripper for 30-100g objects.
 

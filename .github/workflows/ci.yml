@@ -15,5 +15,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
       - name: Set up Python 3.12 and dependencies
         run: uv sync --extra dev
+      - name: Run linter
+        run: uv run ruff check .
       - name: Run unit tests
         run: uv run pytest

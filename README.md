@@ -4,6 +4,7 @@
 ![MuJoCo](https://img.shields.io/badge/MuJoCo-3.2+-green.svg)
 ![ROS2](https://img.shields.io/badge/ROS2-Humble-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
+[![CI](https://github.com/dvcknee/adaptive-hexa-scorpion/actions/workflows/ci.yml/badge.svg)](https://github.com/dvcknee/adaptive-hexa-scorpion/actions/workflows/ci.yml)
 
 ![Adaptive Hexa-Scorpion Demo](media/hero_scorpion.gif)
 
