@@ -27,16 +27,40 @@ An 8-legged desktop scorpion robot (25-30 cm) combining fault-tolerant Residual 
 |---|---|---|
 | ![Tail IK grasp](media/tail_ik_grasp.gif) | ![Tail cylinder grasp](media/tail_cylinder_grasp.gif) | ![Tail magnet pickup](media/tail_magnet_pickup.gif) |
 
-## Quickstart
+## Setup
+
+- **Core (Sim, RL, ONNX):** Windows or Linux, Python 3.12, `uv`, CPU only (no GPU required).
+- **ROS 2 Bridge (Optional):** Ubuntu 22.04 (or WSL2 `Ubuntu-22.04`) with ROS 2 Humble (`docs/ros2_wsl2.md`).
 
 ```bash
 git clone https://github.com/dvcknee/adaptive-hexa-scorpion.git
 cd adaptive-hexa-scorpion
 uv sync --extra dev
-make test       # 22 unit tests (MuJoCo, IK, ONNX, ROS 2 core)
-make infer      # Interactive 50 Hz viewer (W/A/S/D, B patrol, 1..8 leg faults)
-make eval       # Re-run benchmarks -> docs/data/locomotion_eval.csv
-make torque     # Unclipped Peak & RMS torque audit for Phase 2 servo sizing
+make ros2-build   # Optional: build scorpion_ros2 inside WSL2 Ubuntu-22.04
+```
+
+## Quick Start
+
+**Interactive 50 Hz MuJoCo viewer (`W/A/S/D` drive, `B` patrol, `1..8` lock legs):**
+```bash
+make infer
+```
+
+**Unit tests, obstacle/fault benchmarks, and unclipped torque audit:**
+```bash
+make test
+make eval
+make torque
+```
+
+**Decoupled ROS 2 Humble nodes (`scorpion_sim_node` + `scorpion_controller_node`):**
+```bash
+make ros2-split
+```
+
+**Train or fine-tune Residual PPO (`configs/residual_ppo.toml`):**
+```bash
+uv run python -m scorpion_sim.train
 ```
 
 ## Documentation & Roadmap
