@@ -1,7 +1,7 @@
 [project]
 name = "adaptive-hexa-scorpion"
 version = "0.0.1"
-description = "Fault-tolerant 8-legged scorpion robot with a 4-DOF tail manipulator in MuJoCo."
+description = "Fault-tolerant 8-legged scorpion stack: CPG + Residual PPO in MuJoCo, 4-DOF tail IK, 50 Hz ONNX, and ROS 2 Humble."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
