@@ -22,3 +22,12 @@ jobs:
         run: uv run ruff check .
       - name: Run unit tests
         run: uv run pytest
+      - name: Compile and run STM32 C99 firmware SIL tests
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -o /tmp/test_fw \
+            hardware/firmware/scorpion_protocol.c \
+            hardware/firmware/bsw_drivers.c \
+            hardware/firmware/swc_actuator_ctrl.c \
+            hardware/firmware/stm32_app_entry.c \
+            hardware/firmware/test_firmware.c
+          /tmp/test_fw

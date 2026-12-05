@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "author": "dvcknee",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-st-nucleo-c031c6", "id": "stm32", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-mpu6050", "id": "imu1", "top": -90, "left": 230, "attrs": {} },
+    { "type": "wokwi-led", "id": "led_mag", "top": 60, "left": 250, "attrs": { "color": "cyan", "label": "MAGNET" } },
+    { "type": "wokwi-led", "id": "led_wdg", "top": 120, "left": 250, "attrs": { "color": "red", "label": "WATCHDOG" } }
+  ],
+  "connections": [
+    [ "stm32:GND.1", "imu1:GND", "black", [] ],
+    [ "stm32:3V3", "imu1:VCC", "red", [] ],
+    [ "stm32:PB8", "imu1:SCL", "green", [] ],
+    [ "stm32:PB9", "imu1:SDA", "blue", [] ],
+    [ "stm32:PA6", "led_mag:A", "cyan", [] ],
+    [ "stm32:GND.2", "led_mag:C", "black", [] ],
+    [ "stm32:PA7", "led_wdg:A", "red", [] ],
+    [ "stm32:GND.2", "led_wdg:C", "black", [] ]
+  ],
+  "dependencies": {}
+}

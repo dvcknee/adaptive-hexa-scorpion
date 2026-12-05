@@ -69,6 +69,7 @@ uv run python -m scorpion_sim.train
 ## Documentation & Roadmap
 - [System Architecture & ROS 2 Contract](docs/architecture.md) | [RL Formulation & Model Card](docs/rl_experiments.md)
 - [Benchmarks & Torque Audit](docs/BENCHMARKS.md) | [ROS 2 Humble WSL2 Guide](docs/ros2_wsl2.md)
-- **Control Spec:** 50 Hz loop, `124`-dim obs -> `16`-dim residual (`±0.25 rad` over CPG), `20`-DOF `/joint_targets` contract between `controller_node` and `sim_node`.
+- [Phase 2 BOM](hardware/bom.md) | [STM32 Bench Assembly Guide](hardware/assembly_guide.md) | [CAD Dimensions](hardware/cad_dimensions.md)
+- **Control Spec:** 50 Hz loop, `124`-dim obs -> `16`-dim residual (`±0.25 rad` over CPG), `20`-DOF `/joint_targets` contract between `controller_node` and `sim_node`/`hw_node`.
 - **Phase 1 (Done):** MuJoCo physics, Residual PPO (`run_002`), Tail IK, challenge worlds, ONNX 50 Hz, split ROS 2 Humble nodes.
-- **Phase 2 (Next):** Hardware BOM from RMS torque (`>=10-15 kg.cm` servos), STM32/ESP32 UART driver replacing `scorpion_sim_node`, and 3D-printed chassis.
+- **Phase 2 (In Progress):** BOM & wiring, 50 Hz `47B/27B` UART protocol (`scorpion_hw_node`), `AUTOSAR-inspired` STM32 C99 firmware with `200 ms` watchdog (`hardware/firmware/`), Wokwi simulator (`hardware/wokwi/`); next: `.STL` 3D-printable frame generation and physical bench bring-up.
