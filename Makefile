@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: test lint fw-test infer torque eval record ros2-build ros2-split ros2-hw
+.PHONY: test lint fw-test cad infer torque eval record ros2-build ros2-split ros2-hw
 
 test:
 	$(UV) run pytest -v
@@ -10,6 +10,9 @@ lint:
 
 fw-test:
 	wsl -d Ubuntu-22.04 -- bash -lc "gcc -std=c99 -Wall -Wextra -Werror -o /tmp/test_fw /mnt/d/Scorpion/hardware/firmware/scorpion_protocol.c /mnt/d/Scorpion/hardware/firmware/bsw_drivers.c /mnt/d/Scorpion/hardware/firmware/swc_actuator_ctrl.c /mnt/d/Scorpion/hardware/firmware/stm32_app_entry.c /mnt/d/Scorpion/hardware/firmware/test_firmware.c && /tmp/test_fw"
+
+cad:
+	$(UV) run python hardware/cad/generate_stl.py
 
 infer:
 	$(UV) run python -m scorpion_sim.mujoco_infer
